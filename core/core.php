@@ -1,0 +1,447 @@
+<?php
+/**
+ * core.php — included at the top of every view and action.
+ * Session, configuration, error logging, autoloading and shared helpers.
+ * No business logic, no SQL, no HTML output here.
+ */
+
+require_once __DIR__ . '/db_cred.php';
+require_once __DIR__ . '/db_class.php';
+
+// ---------------------------------------------------------------------
+// Errors → our own log file (error/error.log)
+// ---------------------------------------------------------------------
+define('ERROR_LOG_FILE', __DIR__ . '/../error/error.log');
+ini_set('log_errors', '1');
+ini_set('error_log', ERROR_LOG_FILE);
+ini_set('display_errors', APP_DEBUG ? '1' : '0');
+error_reporting(E_ALL);
+
+function log_error(string $message): void
+{
+    $line = sprintf("[%s] [%s] [%s] %s\n",
+        date('Y-m-d H:i:s'),
+        $_SERVER['REMOTE_ADDR'] ?? 'cli',
+        $_SERVER['REQUEST_URI'] ?? '-',
+        $message
+    );
+    @file_put_contents(ERROR_LOG_FILE, $line, FILE_APPEND | LOCK_EX);
+}
+
+set_exception_handler(function (Throwable $e) {
+    log_error(get_class($e) . ': ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
+    http_response_code(500);
+    echo APP_DEBUG
+        ? '<pre>' . htmlspecialchars((string) $e) . '</pre>'
+        : 'Sorry, something went wrong. Please try again later.';
+});
+
+// ---------------------------------------------------------------------
+// Session (hardened cookie) + timezone + security headers
+// ---------------------------------------------------------------------
+date_default_timezone_set('Africa/Accra');
+
+function is_https(): bool
+{
+    return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['SERVER_PORT'] ?? '') == 443);
+}
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path'     => '/',
+        'secure'   => is_https(),
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+    session_name('JGPSESSID');
+    session_start();
+}
+
+if (!headers_sent()) {
+    header('X-Frame-Options: SAMEORIGIN');
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+}
+
+// ---------------------------------------------------------------------
+// Autoload Models (classes/) and Controllers (controllers/)
+// ---------------------------------------------------------------------
+spl_autoload_register(function (string $class) {
+    foreach (['classes', 'controllers'] as $dir) {
+        $file = __DIR__ . "/../$dir/$class.php";
+        if (is_file($file)) {
+            require_once $file;
+            return;
+        }
+    }
+});
+
+// ---------------------------------------------------------------------
+// Base URL (works in a sub-folder on localhost or at a domain root)
+// ---------------------------------------------------------------------
+if (!defined('BASE_URL')) {
+    if (defined('BASE_URL_OVERRIDE') && BASE_URL_OVERRIDE !== '') {
+        define('BASE_URL', rtrim(BASE_URL_OVERRIDE, '/') . '/');
+    } else {
+        // Script path inside the app (e.g. /views/home.php) removed from the URL path
+        // (e.g. /janetgreen/views/home.php) leaves the app's base URL. Works with symlinks.
+        $appRoot  = str_replace('\\', '/', (string) realpath(__DIR__ . '/..'));
+        $script   = str_replace('\\', '/', (string) realpath($_SERVER['SCRIPT_FILENAME'] ?? ''));
+        $urlPath  = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+        $inApp    = ($script !== '' && strpos($script, $appRoot) === 0) ? substr($script, strlen($appRoot)) : '';
+        $base     = ($inApp !== '' && substr($urlPath, -strlen($inApp)) === $inApp)
+                    ? substr($urlPath, 0, -strlen($inApp)) : '';
+        define('BASE_URL', rtrim($base, '/') . '/');
+    }
+}
+
+// ---------------------------------------------------------------------
+// Output / URL helpers
+// ---------------------------------------------------------------------
+
+/** Escape for HTML output — use on EVERY value printed in a view. */
+function e($value): string
+{
+    return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+}
+
+function url(string $path = ''): string
+{
+    return BASE_URL . ltrim($path, '/');
+}
+
+/**
+ * Absolute URL for links that leave the site (e-mails). Uses APP_URL when set,
+ * so a forged Host header can't redirect password-reset links to another site.
+ */
+function absolute_url(string $path = ''): string
+{
+    if (defined('APP_URL') && APP_URL !== '') {
+        return rtrim(APP_URL, '/') . '/' . ltrim(url($path), '/');
+    }
+    $host = preg_replace('/[^A-Za-z0-9.\-:]/', '', $_SERVER['HTTP_HOST'] ?? 'localhost');
+    return (is_https() ? 'https' : 'http') . '://' . $host . url($path);
+}
+
+function money($amount): string
+{
+    return 'GH₵ ' . number_format((float) $amount, 2);
+}
+
+/** Heading with a decorative script first letter, e.g. fancy('New Arrivals'). Output is escaped. */
+function fancy(string $text): string
+{
+    return '<span class="script">' . e(mb_substr($text, 0, 1)) . '</span>' . e(mb_substr($text, 1));
+}
+
+function product_image_url(?string $filename): string
+{
+    if ($filename && is_file(__DIR__ . '/../images/products/' . $filename)) {
+        return url('images/products/' . rawurlencode($filename));
+    }
+    return url('images/placeholder.svg');
+}
+
+function customer_image_url(?string $filename): ?string
+{
+    if ($filename && is_file(__DIR__ . '/../images/customers/' . $filename)) {
+        return url('images/customers/' . rawurlencode($filename));
+    }
+    return null;
+}
+
+function redirect(string $path): void
+{
+    $target = preg_match('#^https?://#', $path) ? $path : url($path);
+    header('Location: ' . $target);
+    exit;
+}
+
+/** Redirect to the previous page on this site, or to $fallback. */
+function redirect_back(string $fallback = 'index.php'): void
+{
+    $ref = $_SERVER['HTTP_REFERER'] ?? '';
+    $host = $_SERVER['HTTP_HOST'] ?? '';
+    if ($ref !== '' && parse_url($ref, PHP_URL_HOST) === $host) {
+        header('Location: ' . $ref);
+        exit;
+    }
+    redirect($fallback);
+}
+
+// ---------------------------------------------------------------------
+// Request helpers
+// ---------------------------------------------------------------------
+
+/** Client IP. REMOTE_ADDR only — X-Forwarded-For is client-controlled. */
+function get_ip(): string
+{
+    return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+}
+
+/** trim + strip_tags for plain-text input. */
+function clean($value): string
+{
+    return trim(strip_tags((string) $value));
+}
+
+/** Returns a positive int or null. */
+function positive_int($value): ?int
+{
+    $v = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    return $v === false ? null : (int) $v;
+}
+
+function require_post(): void
+{
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+        redirect('index.php');
+    }
+}
+
+// ---------------------------------------------------------------------
+// CSRF protection
+// ---------------------------------------------------------------------
+function csrf_token(): string
+{
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf_token'];
+}
+
+function csrf_field(): string
+{
+    return '<input type="hidden" name="csrf_token" value="' . e(csrf_token()) . '">';
+}
+
+function verify_csrf(): void
+{
+    $sent = $_POST['csrf_token'] ?? '';
+    if (!is_string($sent) || !hash_equals(csrf_token(), $sent)) {
+        log_error('CSRF token mismatch');
+        flash('error', 'Your session expired. Please try again.');
+        redirect_back();
+    }
+}
+
+// ---------------------------------------------------------------------
+// Flash messages + old form input
+// ---------------------------------------------------------------------
+function flash(string $type, string $message): void
+{
+    $_SESSION[$type] = $message; // 'success' | 'error'
+}
+
+function take_flash(string $type): ?string
+{
+    $msg = $_SESSION[$type] ?? null;
+    unset($_SESSION[$type]);
+    return $msg;
+}
+
+function set_old(array $data): void
+{
+    unset($data['customer_pass'], $data['password'], $data['confirm_pass'], $data['csrf_token']);
+    $_SESSION['old'] = $data;
+}
+
+function old(string $key, string $default = ''): string
+{
+    return e($_SESSION['old'][$key] ?? $default);
+}
+
+function clear_old(): void
+{
+    unset($_SESSION['old']);
+}
+
+// ---------------------------------------------------------------------
+// Authentication / access control
+// ---------------------------------------------------------------------
+function is_logged_in(): bool
+{
+    return !empty($_SESSION['customer_id']);
+}
+
+function is_admin(): bool
+{
+    return is_logged_in() && (int) ($_SESSION['user_role'] ?? 0) === 1;
+}
+
+function current_customer_id(): ?int
+{
+    return is_logged_in() ? (int) $_SESSION['customer_id'] : null;
+}
+
+function require_login(): void
+{
+    if (!is_logged_in()) {
+        $uri = $_SERVER['REQUEST_URI'] ?? '';
+        if ($uri !== '' && $uri[0] === '/' && strpos($uri, '//') !== 0) {
+            $_SESSION['redirect_after_login'] = $uri;
+        }
+        flash('error', 'Please log in to continue.');
+        redirect('views/login.php');
+    }
+}
+
+function require_admin(): void
+{
+    if (!is_logged_in()) {
+        require_login();
+    }
+    if (!is_admin()) {
+        flash('error', 'You do not have permission to access that page.');
+        redirect('index.php');
+    }
+}
+
+/** Store the logged-in user in the session (new session id prevents fixation). */
+function login_user(array $customer): void
+{
+    session_regenerate_id(true);
+    $_SESSION['customer_id']    = (int) $customer['customer_id'];
+    $_SESSION['customer_name']  = $customer['customer_name'];
+    $_SESSION['customer_email'] = $customer['customer_email'];
+    $_SESSION['user_role']      = (int) $customer['user_role'];
+}
+
+// ---------------------------------------------------------------------
+// Uploads — validate by real MIME type (finfo), not the browser's claim
+// ---------------------------------------------------------------------
+function handle_image_upload(string $field, string $folder, int $maxBytes = 2097152): array
+{
+    if (empty($_FILES[$field]) || $_FILES[$field]['error'] === UPLOAD_ERR_NO_FILE) {
+        return ['ok' => true, 'filename' => null];
+    }
+    $file = $_FILES[$field];
+    if ($file['error'] !== UPLOAD_ERR_OK) {
+        return ['ok' => false, 'error' => 'Image upload failed (code ' . (int) $file['error'] . ').'];
+    }
+    if ($file['size'] > $maxBytes) {
+        return ['ok' => false, 'error' => 'Image must be 2 MB or smaller.'];
+    }
+    $allowed = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp'];
+    $mime    = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
+    if (!isset($allowed[$mime]) || @getimagesize($file['tmp_name']) === false) {
+        return ['ok' => false, 'error' => 'Only JPG, PNG, GIF or WEBP images are allowed.'];
+    }
+    // Random name + extension from the real MIME type: no user-controlled extension.
+    $filename = uniqid() . '_' . bin2hex(random_bytes(6)) . '.' . $allowed[$mime];
+    $dest     = __DIR__ . '/../images/' . $folder . '/' . $filename;
+    if (!move_uploaded_file($file['tmp_name'], $dest)) {
+        return ['ok' => false, 'error' => 'Could not save the uploaded image.'];
+    }
+    return ['ok' => true, 'filename' => $filename];
+}
+
+function delete_image(?string $filename, string $folder): void
+{
+    if ($filename && preg_match('/^[A-Za-z0-9_\-]+\.(jpg|png|gif|webp)$/', $filename)) {
+        $path = __DIR__ . '/../images/' . $folder . '/' . $filename;
+        if (is_file($path)) {
+            @unlink($path);
+        }
+    }
+}
+
+// ---------------------------------------------------------------------
+// Views → string (used for e-mail templates)
+// ---------------------------------------------------------------------
+function render_to_string(string $viewFile, array $vars = []): string
+{
+    extract($vars, EXTR_SKIP);
+    ob_start();
+    include $viewFile;
+    return (string) ob_get_clean();
+}
+
+function send_mail(string $to, string $subject, string $html): bool
+{
+    if (!MAIL_ENABLED) {
+        return false;
+    }
+    $headers = "MIME-Version: 1.0\r\n"
+             . "Content-type: text/html; charset=UTF-8\r\n"
+             . 'From: ' . APP_NAME . ' <' . MAIL_FROM . ">\r\n";
+    $ok = @mail($to, $subject, $html, $headers);
+    if (!$ok) {
+        log_error("mail() failed for $to");
+    }
+    return $ok;
+}
+
+// Main-menu departments: slug => [label, category names]. Categories are matched by name
+// (case-insensitive); any category not listed here still appears under "Shop All".
+const NAV_GROUPS = [
+    'kitchen'  => ['Kitchen & Dining',  ['Cookware', 'Cutlery', 'Kitchen Knives', 'Chopping Boards', 'Plates, Bowls & Mugs', 'Drinkware & Jugs', 'Kitchen Tools']],
+    'cleaning' => ['Cleaning & Bath',   ['Brooms & Mops', 'Dustpans', 'Basins & Bowls', 'Bathroom Accessories']],
+    'laundry'  => ['Laundry & Storage', ['Pegs & Laundry', 'Storage & Containers']],
+];
+
+/** Departments with their matching category rows: slug => ['label' => ..., 'cats' => [rows]]. Empty departments are skipped. */
+function nav_groups(array $categories): array
+{
+    $byName = [];
+    foreach ($categories as $c) {
+        $byName[mb_strtolower($c['cat_name'])] = $c;
+    }
+    $groups = [];
+    foreach (NAV_GROUPS as $slug => [$label, $names]) {
+        $cats = [];
+        foreach ($names as $n) {
+            if (isset($byName[mb_strtolower($n)])) {
+                $cats[] = $byName[mb_strtolower($n)];
+            }
+        }
+        if ($cats) {
+            $groups[$slug] = ['label' => $label, 'cats' => $cats];
+        }
+    }
+    return $groups;
+}
+
+// Order statuses used across the admin and customer views.
+const ORDER_STATUSES = ['paid', 'processing', 'out for delivery', 'ready for pickup', 'delivered', 'cancelled'];
+
+// ---------------------------------------------------------------------
+// Shared input validation (mirrors the regexes in js/validate.js and the
+// column lengths in the customer table)
+// ---------------------------------------------------------------------
+
+function validate_profile(array $in, bool $withEmailAndPassword): array
+{
+    $d = [
+        'name'    => clean($in['customer_name'] ?? ''),
+        'country' => clean($in['customer_country'] ?? ''),
+        'city'    => clean($in['customer_city'] ?? ''),
+        'contact' => clean($in['customer_contact'] ?? ''),
+        'address' => clean($in['customer_address'] ?? ''),
+    ];
+    $errors = [];
+    if (mb_strlen($d['name']) < 2 || mb_strlen($d['name']) > 100)  $errors[] = 'Full name must be 2–100 characters.';
+    if ($d['country'] === '' || mb_strlen($d['country']) > 30)      $errors[] = 'Please choose your country.';
+    if ($d['city'] === '' || mb_strlen($d['city']) > 30)            $errors[] = 'City is required (max 30 characters).';
+    if (!preg_match('/^[0-9+\-\s]{7,15}$/', $d['contact']))         $errors[] = 'Enter a valid phone number (7–15 digits).';
+    if (mb_strlen($d['address']) > 255)                             $errors[] = 'Address is too long.';
+
+    if ($withEmailAndPassword) {
+        $d['email']    = strtolower(clean($in['customer_email'] ?? ''));
+        $d['password'] = (string) ($in['customer_pass'] ?? '');
+        $confirm       = (string) ($in['confirm_pass'] ?? '');
+        if (!filter_var($d['email'], FILTER_VALIDATE_EMAIL) || strlen($d['email']) > 50) {
+            $errors[] = 'Enter a valid email address (max 50 characters).';
+        }
+        if (!preg_match('/^(?=.*\d)(?=.*[A-Za-z]).{8,}$/', $d['password']) || strlen($d['password']) > 72) {
+            $errors[] = 'Password must be 8–72 characters and contain at least one letter and one number.';
+        }
+        // Forms with a "Show password" button don't send a confirmation field.
+        if (array_key_exists('confirm_pass', $in) && $d['password'] !== $confirm) {
+            $errors[] = 'Passwords do not match.';
+        }
+    }
+    return [$d, $errors];
+}

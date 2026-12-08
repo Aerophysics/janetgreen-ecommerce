@@ -1,0 +1,16 @@
+# Secrets — never commit real credentials / Paystack keys
+core/db_cred.php
+
+# Runtime files
+error/*.log
+images/products/*
+!images/products/.gitkeep
+!images/products/.htaccess
+!images/products/seed-*.jpg
+images/customers/*
+!images/customers/.gitkeep
+!images/customers/.htaccess
+
+.DS_Store
+.vscode/
+.idea/

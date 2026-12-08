@@ -1,0 +1,106 @@
+<?php
+/**
+ * Model: shopping cart.
+ * Guests: rows keyed by IP address (c_id NULL).
+ * Logged-in customers: rows keyed by c_id. Guest rows are merged on login.
+ */
+class CartClass extends Database
+{
+    /** WHERE fragment that selects the current owner's cart rows. */
+    private function owner(string $ip, ?int $cid): array
+    {
+        return $cid
+            ? ['cart.c_id = ?', 'i', [$cid]]
+            : ['cart.ip_add = ? AND cart.c_id IS NULL', 's', [$ip]];
+    }
+
+    public function isInCart(int $productId, string $ip, ?int $cid): bool
+    {
+        [$w, $t, $p] = $this->owner($ip, $cid);
+        return $this->fetchOne("SELECT cart_id FROM cart WHERE cart.p_id = ? AND $w",
+                               'i' . $t, array_merge([$productId], $p)) !== null;
+    }
+
+    public function addToCart(int $productId, int $qty, string $ip, ?int $cid): bool
+    {
+        $this->insert('INSERT INTO cart (p_id, ip_add, c_id, qty) VALUES (?, ?, ?, ?)',
+                      'isii', [$productId, $ip, $cid, $qty]);
+        return true;
+    }
+
+    public function getQtyInCart(int $productId, string $ip, ?int $cid): int
+    {
+        [$w, $t, $p] = $this->owner($ip, $cid);
+        return (int) $this->fetchValue("SELECT COALESCE(SUM(qty), 0) FROM cart WHERE cart.p_id = ? AND $w",
+                                       'i' . $t, array_merge([$productId], $p));
+    }
+
+    public function getCartItems(string $ip, ?int $cid): array
+    {
+        [$w, $t, $p] = $this->owner($ip, $cid);
+        return $this->fetchAll(
+            "SELECT cart.*, products.product_title, products.product_price, products.product_image,
+                    products.product_stock, (cart.qty * products.product_price) AS line_total,
+                    c.cat_name, m.material_name
+             FROM cart JOIN products ON cart.p_id = products.product_id
+             LEFT JOIN categories c ON c.cat_id = products.product_cat
+             LEFT JOIN materials m  ON m.material_id = products.product_material
+             WHERE $w ORDER BY cart.cart_id",
+            $t, $p
+        );
+    }
+
+    /** Total number of units in the cart. */
+    public function getCartCount(string $ip, ?int $cid): int
+    {
+        [$w, $t, $p] = $this->owner($ip, $cid);
+        return (int) $this->fetchValue("SELECT COALESCE(SUM(qty), 0) FROM cart WHERE $w", $t, $p);
+    }
+
+    public function getCartTotal(string $ip, ?int $cid): float
+    {
+        [$w, $t, $p] = $this->owner($ip, $cid);
+        return (float) $this->fetchValue(
+            "SELECT COALESCE(SUM(cart.qty * products.product_price), 0)
+             FROM cart JOIN products ON cart.p_id = products.product_id WHERE $w",
+            $t, $p
+        );
+    }
+
+    public function removeFromCart(int $productId, string $ip, ?int $cid): bool
+    {
+        [$w, $t, $p] = $this->owner($ip, $cid);
+        return $this->execute("DELETE FROM cart WHERE cart.p_id = ? AND $w", 'i' . $t, array_merge([$productId], $p)) > 0;
+    }
+
+    public function updateQty(int $productId, int $newQty, string $ip, ?int $cid): bool
+    {
+        if ($newQty < 1) {
+            return false;
+        }
+        [$w, $t, $p] = $this->owner($ip, $cid);
+        $this->execute("UPDATE cart SET qty = ? WHERE cart.p_id = ? AND $w", 'ii' . $t, array_merge([$newQty, $productId], $p));
+        return true;
+    }
+
+    public function emptyCart(string $ip, ?int $cid): void
+    {
+        [$w, $t, $p] = $this->owner($ip, $cid);
+        $this->execute("DELETE FROM cart WHERE $w", $t, $p);
+    }
+
+    /** On login: move this IP's guest rows into the customer's cart (combining duplicates). */
+    public function mergeGuestCart(string $ip, int $cid): void
+    {
+        $guestRows = $this->fetchAll('SELECT cart_id, p_id, qty FROM cart WHERE ip_add = ? AND c_id IS NULL', 's', [$ip]);
+        foreach ($guestRows as $row) {
+            $existing = $this->fetchOne('SELECT cart_id FROM cart WHERE c_id = ? AND p_id = ?', 'ii', [$cid, $row['p_id']]);
+            if ($existing) {
+                $this->execute('UPDATE cart SET qty = qty + ? WHERE cart_id = ?', 'ii', [$row['qty'], $existing['cart_id']]);
+                $this->execute('DELETE FROM cart WHERE cart_id = ?', 'i', [$row['cart_id']]);
+            } else {
+                $this->execute('UPDATE cart SET c_id = ? WHERE cart_id = ?', 'ii', [$cid, $row['cart_id']]);
+            }
+        }
+    }
+}
