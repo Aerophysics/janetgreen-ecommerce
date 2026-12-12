@@ -77,7 +77,7 @@
     <tr><td><strong>Student ID</strong></td><td><span class="fill">[Student ID]</span></td></tr>
     <tr><td><strong>Course</strong></td><td><span class="fill">[Course code and name]</span></td></tr>
     <tr><td><strong>Lecturer</strong></td><td><span class="fill">[Lecturer's name]</span></td></tr>
-    <tr><td><strong>Live website</strong></td><td><span class="fill">[https://your-domain.com or server IP]</span></td></tr>
+    <tr><td><strong>Live website</strong></td><td>http://169.239.251.102:442/~derrick.fiagbedzi/janetgreen/</td></tr>
     <tr><td><strong>Date</strong></td><td><span class="fill">[Submission date]</span></td></tr>
   </table>
 </section>
@@ -474,7 +474,7 @@
   <h2>3.7 Physical design — hardware, software and hosting</h2>
   <table>
     <tr><th style="width:24%">Component</th><th>Choice</th></tr>
-    <tr><td>Web server</td><td>Apache 2.4 with <code>.htaccess</code> rules (XAMPP locally; <span class="fill">[hosting provider / university CS server]</span> live)</td></tr>
+    <tr><td>Web server</td><td>Apache 2.4 with <code>.htaccess</code> rules (XAMPP locally; the university CS server live)</td></tr>
     <tr><td>Application runtime</td><td>PHP 8.2 with the mysqli, cURL and fileinfo extensions</td></tr>
     <tr><td>Database server</td><td>MySQL / MariaDB, InnoDB engine (foreign keys and transactions)</td></tr>
     <tr><td>Payment gateway</td><td>Paystack (Ghana): Inline JS popup in the browser, Verify API called from the server over HTTPS</td></tr>
@@ -486,7 +486,7 @@
   <p>The textbook identifies two main build decisions: <em>build in-house or outsource</em>, and <em>host in-house or outsource hosting</em>.</p>
   <ul>
     <li><strong>Built in-house:</strong> the whole application is custom code in PHP 8, MySQL, HTML, CSS and JavaScript, built without a framework or a ready-made e-commerce package. This keeps full control over security and the MVC structure required by the course.</li>
-    <li><strong>Outsourced:</strong> payment processing to <strong>Paystack</strong> (PCI-DSS certified, supports Mobile Money and cards in GHS), and web hosting to <span class="fill">[hosting provider / university CS server]</span>, which supplies the server, uptime and backups.</li>
+    <li><strong>Outsourced:</strong> payment processing to <strong>Paystack</strong> (PCI-DSS certified, supports Mobile Money and cards in GHS), and web hosting to the university CS server, which supplies the server, uptime and backups.</li>
     <li><strong>Iterative build:</strong> features were built in the same order as the lab tasks (database → core → registration → login → categories → products → display/search → cart → payment). Each was tested before the next began.</li>
   </ul>
   <p>Implementation details (tools, flowcharts, code and APIs) are in Section 4.</p>
@@ -529,7 +529,7 @@
     <tr><td>Payment API</td><td>Paystack Inline JS v1, Paystack Verify Transaction API</td><td>Popup checkout limited to the <code>mobile_money</code> or <code>card</code> channel; server-side verification over HTTPS.</td></tr>
     <tr><td>HTTP client</td><td>PHP cURL</td><td>Calls <code>api.paystack.co/transaction/verify/{reference}</code> with the secret key.</td></tr>
     <tr><td>Security functions</td><td><code>password_hash</code>/<code>password_verify</code> (bcrypt), <code>random_bytes</code>, <code>hash_equals</code>, <code>finfo</code></td><td>Password storage, CSRF tokens, payment references, upload validation.</td></tr>
-    <tr><td>Web server</td><td>Apache (XAMPP locally; <span class="fill">[hosting provider]</span> live) with <code>.htaccess</code></td><td>Blocks direct access to internal folders; stops scripts running in upload folders.</td></tr>
+    <tr><td>Web server</td><td>Apache (XAMPP locally; university CS server live) with <code>.htaccess</code></td><td>Blocks direct access to internal folders; stops scripts running in upload folders.</td></tr>
     <tr><td>Development tools</td><td>Visual Studio Code, XAMPP, phpMyAdmin, Git and GitHub, Google Chrome DevTools</td><td>Coding, local testing, database management, version control, debugging.</td></tr>
   </table>
 
@@ -790,10 +790,10 @@ $result = $orders->completePayment($event['data']['reference'], 'webhook');</pre
 <section class="part">
   <h1>7. Submission Details</h1>
   <table>
-    <tr><td class="k">Live website (domain)</td><td><span class="fill">[https://www.janetgreen…]</span></td></tr>
-    <tr><td class="k">Server IP address</td><td><span class="fill">[e.g. 102.xxx.xxx.xxx]</span></td></tr>
-    <tr><td class="k">Hosting provider</td><td><span class="fill">[Provider name and plan, or university CS server]</span></td></tr>
-    <tr><td class="k">Public GitHub repository</td><td><span class="fill">[https://github.com/your-username/janetgreen-ecommerce]</span></td></tr>
+    <tr><td class="k">Live website (domain)</td><td>http://169.239.251.102:442/~derrick.fiagbedzi/janetgreen/</td></tr>
+    <tr><td class="k">Server IP address</td><td>169.239.251.102 (port 442)</td></tr>
+    <tr><td class="k">Hosting provider</td><td>University CS server (Ubuntu 24.04, Apache, PHP 8.3, MySQL)</td></tr>
+    <tr><td class="k">Public GitHub repository</td><td>https://github.com/Aerophysics/janetgreen-ecommerce</td></tr>
     <tr><td class="k">Video demo — YouTube / online drive (public, max. 15 min)</td><td><span class="fill">[https://youtu.be/…]</span></td></tr>
     <tr><td class="k">SQL file</td><td><code>database/janetgreen.sql</code> (in the repository and attached separately)</td></tr>
   </table>
@@ -814,7 +814,7 @@ $result = $orders->completePayment($event['data']['reference'], 'webhook');</pre
 
   <h2>7.1 Admin login credentials</h2>
   <table>
-    <tr><td class="k">Admin login page</td><td><span class="fill">[https://your-domain.com]</span>/views/login.php</td></tr>
+    <tr><td class="k">Admin login page</td><td>http://169.239.251.102:442/~derrick.fiagbedzi/janetgreen/views/login.php</td></tr>
     <tr><td class="k">Email</td><td>admin@janetgreen.com</td></tr>
     <tr><td class="k">Password</td><td><span class="fill">[Admin@2026 — or the password you set on the live site]</span></td></tr>
   </table>

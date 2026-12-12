@@ -14,3 +14,4 @@ images/customers/*
 .DS_Store
 .vscode/
 .idea/
+access.md

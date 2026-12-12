@@ -50,6 +50,7 @@
         var removeForm = box.dataset.removeForm;
         var min = removeForm ? 0 : 1;
         var last = parseInt(input.value, 10) || 1;
+        var saved = last; // quantity the server currently has
         var settle = function () {
             var v = parseInt(input.value, 10);
             if (isNaN(v)) v = last;
@@ -59,7 +60,10 @@
                 clearTimeout(submitTimer);
                 askRemove(box.dataset.title || 'this item',
                     function () { submitRemove(removeForm); },
-                    function () { input.value = last || 1; });
+                    function () {
+                        input.value = last || 1;
+                        if (last !== saved && box.hasAttribute('data-autosubmit')) queueSubmit(box);
+                    });
                 return;
             }
             if (v !== last) {
