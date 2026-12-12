@@ -121,11 +121,47 @@ class ProductController
         if (!$product) {
             return ['success' => false, 'error' => 'Product not found.'];
         }
+        $extras = array_column($this->model->getProductImages($id), 'image_file');
         if (!$this->model->deleteProduct($id)) {
             return ['success' => false,
                     'error'   => 'This product appears in past orders, so it is kept for records. Set its stock to 0 to stop selling it.'];
         }
-        return ['success' => true, 'image' => $product['product_image']];
+        return ['success' => true, 'image' => $product['product_image'], 'extra_images' => $extras];
+    }
+
+    // ---- Extra photos -------------------------------------------------
+    public const MAX_EXTRA_IMAGES = 8;
+
+    public function getProductImages(int $id): array { return $this->model->getProductImages($id); }
+
+    /** Main photo first, then the extra angles: the list the product page gallery shows. */
+    public function getGallery(array $product): array
+    {
+        $files = [$product['product_image']];
+        foreach ($this->model->getProductImages((int) $product['product_id']) as $img) {
+            $files[] = $img['image_file'];
+        }
+        return $files;
+    }
+
+    public function addProductImages(int $id, array $files): void
+    {
+        foreach ($files as $f) {
+            $this->model->addProductImage($id, $f);
+        }
+    }
+
+    /** Removes the chosen extra photos (only ones that belong to this product); returns their file names. */
+    public function removeProductImages(int $id, array $imageIds): array
+    {
+        $removed = [];
+        foreach ($imageIds as $imageId) {
+            $imageId = positive_int($imageId);
+            if ($imageId && ($file = $this->model->deleteProductImage($id, $imageId)) !== null) {
+                $removed[] = $file;
+            }
+        }
+        return $removed;
     }
 
     public function getAllProductsAdmin(string $search = ''): array { return $this->model->getAllProductsAdmin($search); }

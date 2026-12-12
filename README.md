@@ -15,15 +15,15 @@ Admins manage the catalogue, stock, orders and customers from a dashboard.
 |---|---|
 | Browse the home page, category tiles, featured products and new arrivals | Dashboard: total sales, today's sales, orders to fulfil, customers, low-stock alerts |
 | Shop page with filters (category, material, price, item type), sorting and pagination; out-of-stock items are hidden | Six-month sales chart and top-selling products |
-| Keyword search (title, keywords, category, material) with live suggestions | Add, edit and delete products, with image upload |
-| Product detail page with stock status, quantity picker and related products | Quick stock updates from the product list and dashboard |
+| Keyword search (title, keywords, category, material) with live suggestions | Add, edit and delete products, with a main photo and up to 8 extra angles |
+| Product detail page with stock status, quantity picker and related products; photo arrows and thumbnails for every angle, click to enlarge | Quick stock updates from the product list and dashboard |
 | Guest cart (by IP), merged into the customer's cart on login | Add, edit and delete categories and materials |
 | Update quantities, remove items, stock limits enforced | Orders list with status filter; order detail and status updates |
-| Checkout: free pickup or delivery within Accra (flat fee); **guest checkout** (no account needed) | Customer list; promote a customer to admin or demote an admin |
+| Checkout: **pickup only** (free, from the shop in Accra; no delivery); **guest checkout** (no account needed) | Customer list; promote a customer to admin or demote an admin |
 | **Pay with Mobile Money** (MTN, Telecel, AirtelTigo) or **card** (Visa, Mastercard) | Printable invoices |
 | Invoice, order history and order tracking | |
 | Edit profile and photo, change password, delete account | |
-| Delivery, returns, privacy and terms page | |
+| Pickup, terms (no returns) and privacy page | |
 
 ---
 
@@ -66,12 +66,14 @@ On the live site (`APP_DEBUG = false`) it is only ever e-mailed.
 ### Updating an existing database
 If you imported `janetgreen.sql` before December 2026, run `database/migration_2026-12_reset_webhook.sql` once
 (phpMyAdmin → Import) to add the `password_resets` and `pending_payments` tables, then
-`database/migration_2026-12_remove_brands.sql` to drop the old brands table. New installs don't need either.
+`database/migration_2026-12_remove_brands.sql` to drop the old brands table, `database/migration_2026-12_pickup_only.sql`
+for the pickup order statuses and `database/migration_2026-12_product_gallery.sql` for the extra product photos.
+New installs don't need any of them.
 
 ### Branding and photos
 - `images/logo-mark.png` (header, footer, app icon) and `images/favicon.png` (browser tab) come from the JG monogram logo.
 - Home page photos: `images/hero.jpg` (big banner), `images/intro.jpg` (feature image) and `images/band.jpg` (category banner). Replace any of them with a photo of the shop or products using the same file name.
-- Sample product photos are `images/products/seed-*.jpg`, free CC0/Creative Commons stock images and AI illustrations (credits in `CREDITS.md`). Replace them with real product photos from **Admin → Products → Edit**.
+- Sample product photos are `images/products/seed-*.jpg` (extra angles are `seed-*-2/3/4.jpg`, listed in the `product_images` table), free CC0/Creative Commons stock images and AI illustrations (credits in `CREDITS.md`). Replace them with real product photos from **Admin → Products → Edit**.
 
 ---
 
@@ -121,7 +123,7 @@ Browser ──► views/*.php ──► controllers/*.php ──► classes/*.ph
 | Controller | `controllers/` | `CustomerController`, `ProductController`, `CartController`, `OrderController`. Business rules (e.g. duplicate email, stock limits, last-admin protection, Paystack verification). Return arrays; no output. |
 | Actions | `actions/` | One file per form submission (`register_action.php`, `add_to_cart_action.php`, `process_payment_action.php`, …). |
 | Views | `views/` | HTML templates. Shared layout in `views/layout/`, reusable parts in `views/partials/`, customer area in `views/account/`, admin area in `views/admin/`. |
-| Assets | `css/`, `js/`, `images/` | `validate.js` (regex form validation, image checks) and `cart.js` (quantity stepper, delivery fee preview, mobile filters). |
+| Assets | `css/`, `js/`, `images/` | `validate.js` (regex form validation, image checks) and `cart.js` (quantity stepper, bag remove popup, live search suggestions, mobile filters). |
 
 ### Database (11 tables)
 `customer`, `categories`, `materials`, `products`, `cart`, `orders`, `orderdetails`, `payment`, `login_attempts`, `password_resets`, `pending_payments`.
@@ -131,7 +133,7 @@ Browser ──► views/*.php ──► controllers/*.php ──► classes/*.ph
 - `payment.reference` is `UNIQUE`, so the same Paystack payment can never be recorded twice.
 
 ### Payment flow
-1. **Checkout** (`checkout_action.php`) validates delivery details and stock. It then stores the total and a
+1. **Checkout** (`checkout_action.php`) validates contact details and stock (pickup only, no fee). It then stores the total and a
    **server-generated reference** (`JGP-YYYYmmddHHMMSS-XXXXXXXX`) in the session and in `pending_payments`.
 2. **Payment page** opens Paystack Inline with that reference and amount (in pesewas), limited to the
    `mobile_money` or `card` channel depending on which button the customer clicks.

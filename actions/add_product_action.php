@@ -20,13 +20,26 @@ if (!$upload['ok']) {
 }
 $data['image'] = $upload['filename'];
 
-$result = (new ProductController())->addProduct($data);
-if (!$result['success']) {
+$extras = handle_image_uploads('gallery', 'products', ProductController::MAX_EXTRA_IMAGES);
+if (!$extras['ok']) {
     delete_image($data['image'], 'products');
+    set_old($_POST);
+    flash('error', $extras['error']);
+    redirect('views/admin/product.php');
+}
+
+$controller = new ProductController();
+$result     = $controller->addProduct($data);
+if (!$result['success']) {
+    foreach (array_merge([$data['image']], $extras['filenames']) as $f) {
+        delete_image($f, 'products');
+    }
     set_old($_POST);
     flash('error', $result['error']);
     redirect('views/admin/product.php');
 }
+
+$controller->addProductImages($result['product_id'], $extras['filenames']);
 
 clear_old();
 flash('success', 'Product "' . $data['title'] . '" added.');

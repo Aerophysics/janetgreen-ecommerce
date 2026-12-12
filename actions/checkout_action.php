@@ -1,6 +1,6 @@
 <?php
 /**
- * Checkout: validates delivery details and stock, then fixes the amount
+ * Checkout (pickup only): validates contact details and stock, then fixes the amount
  * and a server-generated payment reference in the session. The payment
  * page and the verification step both check against these values.
  */
@@ -22,20 +22,14 @@ if ($problems = $cart->stockProblems($ip, $cid)) {
     redirect('views/cart.php');
 }
 
-$method  = ($_POST['delivery_method'] ?? '') === 'delivery' ? 'delivery' : 'pickup';
+$method  = 'pickup';                     // the shop does not deliver
 $name    = clean($_POST['delivery_name'] ?? '');
 $phone   = clean($_POST['delivery_phone'] ?? '');
-$address = clean($_POST['delivery_address'] ?? '');
-$city    = clean($_POST['delivery_city'] ?? '');
 $channel = ($_POST['payment_channel'] ?? '') === 'card' ? 'card' : 'mobile_money';
 
 $errors = [];
 if (mb_strlen($name) < 2 || mb_strlen($name) > 100) $errors[] = 'Enter the recipient\'s name.';
 if (!preg_match('/^[0-9+\-\s]{7,15}$/', $phone))     $errors[] = 'Enter a valid phone number.';
-if ($method === 'delivery') {
-    if (mb_strlen($address) < 5 || mb_strlen($address) > 200) $errors[] = 'Enter a delivery address (street, landmark or GhanaPost GPS).';
-    if (mb_strlen($city) < 2 || mb_strlen($city) > 50)        $errors[] = 'Enter the city or area for delivery.';
-}
 $guestEmail = strtolower(clean($_POST['guest_email'] ?? ''));
 if ($isGuest && (!filter_var($guestEmail, FILTER_VALIDATE_EMAIL) || strlen($guestEmail) > 50)) {
     $errors[] = 'Enter a valid email address for your receipt.';
@@ -49,7 +43,7 @@ if ($errors) {
 // Guest checkout: save the order under a guest record for this email and move the bag onto it,
 // so payment, the Paystack webhook and the receipt e-mail work exactly as for an account.
 if ($isGuest) {
-    $guest = (new CustomerController())->guestForCheckout($guestEmail, $name, $phone, $city);
+    $guest = (new CustomerController())->guestForCheckout($guestEmail, $name, $phone, '');
     if (!$guest['success']) {
         set_old($_POST);
         flash('error', $guest['error']);
@@ -74,7 +68,7 @@ if ($isGuest) {
 }
 clear_old();
 
-$fee      = $method === 'delivery' ? (float) DELIVERY_FEE : 0.0;
+$fee      = 0.0;                          // pickup is free
 $subtotal = $cart->getCartTotal($ip, $cid);
 $total    = round($subtotal + $fee, 2);
 
@@ -84,7 +78,7 @@ $_SESSION['checkout'] = [
     'fee'            => $fee,
     'name'           => $name,
     'phone'          => $phone,
-    'address'        => $method === 'delivery' ? $address . ', ' . $city : 'Pickup at shop — ' . STORE_ADDRESS,
+    'address'        => 'Pickup at shop — ' . STORE_ADDRESS,
     'channel'        => $channel,
     'email'          => $isGuest ? $guestEmail : ($_SESSION['customer_email'] ?? ''),                     // Paystack opens straight on this method
     'subtotal'       => $subtotal,

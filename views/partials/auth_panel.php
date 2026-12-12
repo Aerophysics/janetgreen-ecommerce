@@ -7,10 +7,10 @@ $authPhoto = is_file(__DIR__ . '/../../images/intro.jpg') ? url('images/intro.jp
         <span>Janet Green</span>
     </a>
     <div class="auth-panel-text">
-        <p class="auth-panel-title"><?= fancy('Everyday essentials,') ?><br>delivered across Accra.</p>
+        <p class="auth-panel-title"><?= fancy('Everyday essentials,') ?><br>ready for pickup in Accra.</p>
         <ul>
             <li>Pay securely with Mobile Money or card</li>
-            <li>Free pickup or delivery within Accra</li>
+            <li>Free pickup from our shop in Accra</li>
             <li>Track every order from your account</li>
         </ul>
     </div>

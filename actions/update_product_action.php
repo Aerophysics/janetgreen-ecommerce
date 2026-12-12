@@ -32,10 +32,23 @@ if (!$upload['ok']) {
 }
 $data['image'] = $upload['filename'] ?? $existing['product_image'];
 
-$result = $controller->updateProduct($id, $data);
-if (!$result['success']) {
+// Extra angles: ticked photos are removed, new ones added (up to the limit in total).
+$removeIds = array_map('strval', (array) ($_POST['remove_images'] ?? []));
+$current   = $controller->getProductImages($id);
+$keeping   = count(array_filter($current, fn($img) => !in_array((string) $img['image_id'], $removeIds, true)));
+$extras    = handle_image_uploads('gallery', 'products', max(0, ProductController::MAX_EXTRA_IMAGES - $keeping));
+if (!$extras['ok']) {
     if ($upload['filename']) {
         delete_image($upload['filename'], 'products');
+    }
+    flash('error', $extras['error']);
+    redirect('views/admin/product.php?edit_id=' . $id);
+}
+
+$result = $controller->updateProduct($id, $data);
+if (!$result['success']) {
+    foreach (array_merge([$upload['filename']], $extras['filenames']) as $f) {
+        delete_image($f, 'products');
     }
     flash('error', $result['error']);
     redirect('views/admin/product.php?edit_id=' . $id);
@@ -44,6 +57,11 @@ if (!$result['success']) {
 if ($upload['filename'] && $existing['product_image'] !== $upload['filename']) {
     delete_image($existing['product_image'], 'products');
 }
+
+foreach ($controller->removeProductImages($id, $removeIds) as $f) {
+    delete_image($f, 'products');
+}
+$controller->addProductImages($id, $extras['filenames']);
 
 flash('success', 'Product "' . $data['title'] . '" updated.');
 redirect('views/admin/products.php');

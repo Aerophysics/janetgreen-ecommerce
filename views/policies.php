@@ -1,13 +1,13 @@
 <?php
 require_once __DIR__ . '/../core/core.php';
-$pageTitle = 'Delivery, Terms & Privacy';
+$pageTitle = 'Pickup, Terms & Privacy';
 require __DIR__ . '/layout/header.php';
 ?>
 
 <section class="page-hero">
     <div>
         <span class="eyebrow-dark">Help centre</span>
-        <h1 class="display"><?= fancy('Delivery, Terms') ?><br>&amp; Privacy</h1>
+        <h1 class="display"><?= fancy('Pickup, Terms') ?><br>&amp; Privacy</h1>
     </div>
     <div>
         <p class="muted">Everything you need to know about getting your order, our terms of sale and how we look after your information.</p>
@@ -16,45 +16,69 @@ require __DIR__ . '/layout/header.php';
 </section>
 
 <nav class="policy-jump" aria-label="On this page">
-    <a href="#delivery">Delivery &amp; pickup</a>
+    <a href="#pickup">Pickup</a>
     <a href="#privacy">Privacy policy</a>
     <a href="#terms">Terms of sale</a>
 </nav>
 
 <div class="policy-grid">
-    <article class="policy-card" id="delivery">
-        <span class="policy-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg></span>
-        <h2>Delivery &amp; pickup</h2>
+    <article class="policy-card" id="pickup">
+        <span class="policy-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 10h16l-1-5H5zM5 10v10h14V10M10 20v-5h4v5"/></svg></span>
+        <h2>Pickup</h2>
         <ul>
-            <li><strong>Pickup:</strong> free from our shop at <?= e(STORE_ADDRESS) ?>. We call you when your order is ready.</li>
-            <li><strong>Delivery within Accra:</strong> flat fee of <?= e(money(DELIVERY_FEE)) ?>, usually within 1–2 working days.</li>
-            <li><strong>Outside Accra:</strong> call <?= e(STORE_PHONE) ?> and we will arrange transport at cost.</li>
+            <li><strong>Pickup only:</strong> we do not deliver. All orders are collected free of charge from our shop at <?= e(STORE_ADDRESS) ?>.</li>
+            <li><strong>When:</strong> orders are usually ready within 1 working day. We call you on the number you gave at checkout when it is ready.</li>
+            <li><strong>Collecting:</strong> bring your order number (on your invoice). Someone else can collect for you with the order number and your name.</li>
         </ul>
     </article>
 
 
     <article class="policy-card" id="privacy">
         <span class="policy-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
-        <h2>Privacy policy</h2>
-        <ul>
-            <li><strong>What we collect:</strong> your name, email, phone number, city and delivery address — only what we need to process and deliver orders.</li>
-            <li><strong>Payments:</strong> handled entirely by Paystack (PCI-DSS certified). We never see or store your card number, CVV or Mobile Money PIN.</li>
-            <li><strong>Passwords</strong> are stored as one-way bcrypt hashes — no one at Janet Green can read them.</li>
-            <li><strong>We do not sell or share</strong> your data with third parties for marketing.</li>
-            <li><strong>Your rights:</strong> view, edit or permanently delete your account at any time from My Account. Order records are kept anonymously for tax and accounting.</li>
-            <li>One session cookie keeps you logged in and remembers your cart. No advertising or tracking cookies.</li>
-        </ul>
+        <h2>Your Privacy Matters</h2>
+        <p class="policy-intro">We respect your privacy and are committed to keeping your personal information safe. Here’s how we collect, use, and protect your data when you shop with Janet Green Plastic Ventures.</p>
+
+        <h3>Information We Collect</h3>
+        <p>We only collect the information necessary to serve you, including your name, email address, phone number, and city (if you create an account). This information helps us process your orders, provide updates, and ensure a smooth shopping experience.</p>
+
+        <h3>Secure Payments</h3>
+        <p>All payments are securely processed through Paystack, a PCI-DSS-compliant payment provider. Your card details, CVV, and Mobile Money PIN are handled directly by Paystack. We never access or store this sensitive payment information.</p>
+
+        <h3>Account Security</h3>
+        <p>Your account passwords are protected using bcrypt encryption technology, which converts them into secure, one-way hashes. This means your original password cannot be viewed by our team.</p>
+
+        <h3>Your Information Stays Yours</h3>
+        <p>We do not sell your personal information or share it with third parties for advertising or marketing purposes. Your information is used strictly to provide and improve our services.</p>
+
+        <h3>Your Privacy, Your Control</h3>
+        <p>You can view, update, or permanently delete your account through the My Account section of our website. Certain order records may be retained in accordance with applicable tax and accounting requirements.</p>
+
+        <h3>Cookies</h3>
+        <p>We use essential session cookies to keep you signed in and remember items in your shopping cart. We do not use advertising or third-party tracking cookies.</p>
     </article>
 
     <article class="policy-card" id="terms">
         <span class="policy-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></span>
-        <h2>Terms of sale</h2>
+        <h2>Terms of Sale</h2>
+        <p class="policy-intro">By placing an order with Janet Green Plastic Ventures, you agree to the following terms and conditions.</p>
+
+        <h3>Pricing &amp; Currency</h3>
+        <p>All prices are listed in Ghana Cedis (GHS) and include applicable taxes. The price displayed at checkout is the amount payable for your order.</p>
+
+        <h3>Order Confirmation &amp; Payment</h3>
+        <p>Your order is confirmed once your payment has been successfully processed and verified through Paystack. You will receive confirmation once your payment is approved.</p>
+
+        <h3>Returns &amp; Exchanges</h3>
+        <p>Please carefully review your order before completing your purchase. We currently do not accept returns or exchanges for change of mind. However, this does not affect any rights you may have under applicable consumer protection laws.</p>
+
+        <h3>Product Availability</h3>
+        <p>In the event that an item becomes unavailable after payment, we will contact you to discuss a suitable replacement or arrange a full refund.</p>
+
+        <h3>Questions &amp; Customer Support</h3>
+        <p>Need assistance or have a concern about your order? We’re happy to help.</p>
         <ul>
-            <li>Prices are in Ghana Cedis (GHS) and include applicable taxes.</li>
-            <li>An order is confirmed only after your payment has been verified with Paystack.</li>
-            <li><strong>All sales are final.</strong> We do not accept returns or exchanges, so please check your items when you collect them or when they are delivered.</li>
-            <li>If an item becomes unavailable after you pay, we will contact you to offer a replacement or a full refund.</li>
-            <li>Questions or complaints: <a href="tel:<?= e(preg_replace('/\s+/', '', STORE_PHONE)) ?>"><?= e(STORE_PHONE) ?></a> · <!--email_off--><a href="mailto:<?= e(STORE_EMAIL) ?>"><?= e(STORE_EMAIL) ?></a><!--/email_off-->.</li>
+            <li>Phone: <a href="tel:<?= e(preg_replace('/\s+/', '', STORE_PHONE)) ?>"><?= e(STORE_PHONE) ?></a></li>
+            <li>Email: <!--email_off--><a href="mailto:<?= e(STORE_EMAIL) ?>"><?= e(STORE_EMAIL) ?></a><!--/email_off--></li>
         </ul>
     </article>
 </div>

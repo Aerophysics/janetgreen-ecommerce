@@ -7,7 +7,7 @@
         <?php foreach ($order['items'] as $it): ?>
             <tr><td><?= e($it['product_title']) ?></td><td align="right"><?= (int) $it['qty'] ?></td><td align="right"><?= e(money($it['line_total'])) ?></td></tr>
         <?php endforeach; ?>
-        <tr><td colspan="2" align="right">Delivery</td><td align="right"><?= e(money($order['delivery_fee'])) ?></td></tr>
+        <tr><td colspan="2" align="right">Pickup</td><td align="right"><?= e(money($order['delivery_fee'])) ?></td></tr>
         <tr><td colspan="2" align="right"><strong>Total paid</strong></td><td align="right"><strong><?= e(money($order['amt'])) ?></strong></td></tr>
     </table>
     <p><?= $order['delivery_method'] === 'delivery' ? 'Delivery to: ' . e($order['delivery_address']) : 'Pickup at our shop: ' . e(STORE_ADDRESS) ?></p>

@@ -18,7 +18,7 @@ foreach ($orders as $o) {
     if ($o['order_status'] !== 'cancelled') {
         $spent += (float) $o['amt'];
     }
-    if (in_array($o['order_status'], ['paid', 'processing', 'out for delivery', 'ready for pickup'], true)) {
+    if (in_array($o['order_status'], ['paid', 'processing', 'ready for pickup'], true)) {
         $active++;
     }
 }

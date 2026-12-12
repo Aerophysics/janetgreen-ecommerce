@@ -10,9 +10,6 @@
                         <span>Janet Green</span>
                     </a>
                     <p>Household goods and general merchandise for every home in Ghana — pegs, cutlery, brooms, dustpans, knives, chopping boards, plates and more.</p>
-                    <div class="pay-badges" aria-label="Accepted payments">
-                        <span>MTN MoMo</span><span>Telecel Cash</span><span>AT Money</span><span>Visa</span><span>Mastercard</span>
-                    </div>
                 </div>
                 <div>
                     <h4>Shop</h4>
@@ -27,7 +24,7 @@
                 <div>
                     <h4>Help centre</h4>
                     <ul>
-                        <li><a href="<?= e(url('views/policies.php#delivery')) ?>">Delivery &amp; pickup</a></li>
+                        <li><a href="<?= e(url('views/policies.php#pickup')) ?>">Pickup</a></li>
                         <li><a href="<?= e(url('views/policies.php#privacy')) ?>">Privacy policy</a></li>
                         <li><a href="<?= e(url('views/policies.php#terms')) ?>">Terms of sale</a></li>
                     </ul>

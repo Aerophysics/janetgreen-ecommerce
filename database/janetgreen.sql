@@ -11,7 +11,7 @@ CREATE DATABASE IF NOT EXISTS `janetgreen` DEFAULT CHARACTER SET utf8mb4 COLLATE
 USE `janetgreen`;
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS `password_resets`, `pending_payments`, `login_attempts`, `payment`, `orderdetails`, `orders`, `cart`, `products`,
+DROP TABLE IF EXISTS `product_images`, `password_resets`, `pending_payments`, `login_attempts`, `payment`, `orderdetails`, `orders`, `cart`, `products`,
                      `materials`, `brands`, `categories`, `customer`;
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -70,6 +70,20 @@ CREATE TABLE `products` (
   KEY `product_material` (`product_material`),
   CONSTRAINT `products_ibfk_1` FOREIGN KEY (`product_cat`)      REFERENCES `categories` (`cat_id`)      ON UPDATE CASCADE,
   CONSTRAINT `products_ibfk_3` FOREIGN KEY (`product_material`) REFERENCES `materials` (`material_id`)  ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- Extra product photos (other angles). The main photo stays in
+-- products.product_image; these show when the customer opens the gallery.
+-- ---------------------------------------------------------------------
+CREATE TABLE `product_images` (
+  `image_id`   INT(11)      NOT NULL AUTO_INCREMENT,
+  `product_id` INT(11)      NOT NULL,
+  `image_file` VARCHAR(100) NOT NULL,
+  `sort_order` INT(11)      NOT NULL DEFAULT 0,
+  PRIMARY KEY (`image_id`),
+  KEY `product_id` (`product_id`),
+  CONSTRAINT `product_images_ibfk_1` FOREIGN KEY (`product_id`) REFERENCES `products` (`product_id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
@@ -237,8 +251,8 @@ INSERT INTO `products` (`product_cat`, `product_material`, `product_title`, `pro
 (3, 2, 'Paring Knife Set (3 pcs)', 55.00, 45, 'Three small knives for peeling, slicing vegetables and fruit.', 'seed-09-paring-knives.jpg', 'knife, paring knife, peeling, set'),
 (4, 1, 'Plastic Chopping Board (Large)', 50.00, 70, 'Food-grade plastic board, easy to clean, knife-friendly surface.', 'seed-10-plastic-board.jpg', 'chopping board, cutting board, plastic'),
 (4, 4, 'Wooden Chopping Board', 70.00, 30, 'Solid hardwood board, locally made. Oil occasionally to maintain.', 'seed-11-wooden-board.jpg', 'chopping board, wooden board, cutting board'),
-(5, 1, 'Soft Plastic Broom with Long Handle', 45.00, 60, 'Soft bristles for tiles and terrazzo floors. Screw-on handle.', 'seed-12-soft-broom.jpg', 'broom, soft broom, cleaning, sweeping'),
-(5, 5, 'Local Sweeping Broom (Palm Fibre)', 15.00, 200, 'Traditional Ghanaian palm-fibre broom, tightly bound for long life.', 'seed-13-palm-broom.jpg', 'broom, local broom, sweeping, palm'),
+(5, 1, 'Standing Broom with Long Handle', 45.00, 60, 'Soft bristles for tiles and terrazzo floors. Screw-on handle.', 'seed-12-soft-broom.jpg', 'broom, standing broom, soft broom, cleaning, sweeping'),
+(5, 5, 'Local Sweeping Broom (Palm Fibre)', 15.00, 0, 'Traditional Ghanaian palm-fibre broom, tightly bound for long life. (Retired: replaced by the standing broom.)', 'seed-13-palm-broom.jpg', 'broom, local broom, sweeping, palm'),
 (5, 1, 'Spin Mop with Bucket', 120.00, 20, '360° spin mop with wringer bucket and two microfibre heads.', 'seed-14-spin-mop.jpg', 'mop, spin mop, bucket, cleaning'),
 (6, 1, 'Long-Handle Dustpan', 35.00, 55, 'Upright dustpan with long handle — no bending needed.', 'seed-15-long-dustpan.jpg', 'dustpan, long handle, cleaning'),
 (6, 1, 'Dustpan & Brush Set', 25.00, 90, 'Compact dustpan with matching hand brush.', 'seed-16-dustpan-brush.jpg', 'dustpan, brush, cleaning'),
@@ -262,3 +276,22 @@ INSERT INTO `products` (`product_cat`, `product_material`, `product_title`, `pro
 (8, 1, 'Water Storage Container with Tap (20L)', 120.00, 30, 'Food-grade 20-litre container with a leak-proof tap — for drinking water, handwashing and events.', 'seed-34-water-container.jpg', 'water container, tap, dispenser, storage, veronica'),
 (13, 1, 'Plastic Soap Dish', 15.00, 120, 'Draining soap dish that keeps bar soap dry and lasting longer.', 'seed-35-soap-dish.jpg', 'soap dish, soap holder, bathroom'),
 (13, 3, 'Ceramic Toothbrush Holder', 40.00, 45, 'Glazed ceramic holder with slots for four toothbrushes and toothpaste.', 'seed-36-toothbrush-holder.jpg', 'toothbrush holder, bathroom, ceramic');
+
+-- Angles 2–4 for the products that have a photo set (seed-NN-name-2/3/4.jpg)
+INSERT INTO `product_images` (`product_id`, `image_file`, `sort_order`)
+SELECT p.`product_id`, CONCAT(SUBSTRING(p.`product_image`, 1, CHAR_LENGTH(p.`product_image`) - 4), '-', n.k, '.jpg'), n.k
+FROM `products` p
+JOIN (SELECT 2 AS k UNION ALL SELECT 3 UNION ALL SELECT 4) n
+WHERE p.`product_image` IN (
+    'seed-01-plastic-pegs.jpg', 'seed-02-steel-pegs.jpg', 'seed-06-cutlery-set.jpg', 'seed-08-chef-knife.jpg',
+    'seed-10-plastic-board.jpg', 'seed-11-wooden-board.jpg', 'seed-12-soft-broom.jpg', 'seed-14-spin-mop.jpg',
+    'seed-15-long-dustpan.jpg', 'seed-16-dustpan-brush.jpg', 'seed-21-bucket.jpg', 'seed-23-water-jug.jpg',
+    'seed-25-frying-pan.jpg', 'seed-27-food-flask.jpg', 'seed-28-colander.jpg', 'seed-33-rice-container.jpg',
+    'seed-35-soap-dish.jpg', 'seed-36-toothbrush-holder.jpg',
+    'seed-03-laundry-basket.jpg', 'seed-04-spoons.jpg', 'seed-05-forks.jpg', 'seed-07-disposable-cutlery.jpg',
+    'seed-09-paring-knives.jpg', 'seed-17-dinner-plates.jpg', 'seed-18-soup-bowls.jpg', 'seed-19-mugs.jpg',
+    'seed-20-food-containers.jpg', 'seed-22-drinking-glasses.jpg', 'seed-24-pot-set.jpg', 'seed-26-dish-rack.jpg',
+    'seed-29-teaspoons.jpg', 'seed-31-hangers.jpg', 'seed-32-storage-boxes.jpg',
+    'seed-30-washing-basins.jpg', 'seed-34-water-container.jpg')
+  AND NOT EXISTS (SELECT 1 FROM `product_images` x WHERE x.`product_id` = p.`product_id`
+                  AND x.`image_file` = CONCAT(SUBSTRING(p.`product_image`, 1, CHAR_LENGTH(p.`product_image`) - 4), '-', n.k, '.jpg'));

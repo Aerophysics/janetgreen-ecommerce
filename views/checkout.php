@@ -1,6 +1,6 @@
 <?php
 /**
- * One-page checkout: order summary, delivery details, delivery method, payment method, billing summary.
+ * One-page checkout: order summary, contact details, pickup, payment method, billing summary. The shop is pickup only.
  * Signed-in customers and guests both use it; guests also give an email for their receipt.
  */
 require_once __DIR__ . '/../core/core.php';
@@ -18,7 +18,6 @@ $customer  = $isGuest ? null : (new CustomerController())->getCustomer($cid);
 if ($isGuest) {
     $_SESSION['redirect_after_login'] = url('views/checkout.php');   // "Sign in" returns here
 }
-$oldMethod = $_SESSION['old']['delivery_method'] ?? 'pickup';
 $oldPay    = $_SESSION['old']['payment_channel'] ?? 'mobile_money';
 $pageTitle = 'Checkout';
 
@@ -60,10 +59,10 @@ require __DIR__ . '/layout/header.php';
         <a class="account-link" href="<?= e(url('views/cart.php')) ?>">← Edit shopping bag</a>
     </section>
 
-    <!-- Delivery details ------------------------------------------------>
+    <!-- Contact details + pickup -------------------------------------->
     <section class="co-section co-two">
         <div>
-            <h2 class="co-title">Delivery Details</h2>
+            <h2 class="co-title">Your Details</h2>
             <div class="co-field">
                 <label for="delivery_name">Full Name <span>*</span></label>
                 <div>
@@ -92,40 +91,17 @@ require __DIR__ . '/layout/header.php';
                     <small class="error-msg" id="delivery_phone-error"></small>
                 </div>
             </div>
-            <div id="address-field">
-                <div class="co-field">
-                    <label for="delivery_address">Address <span>*</span></label>
-                    <div>
-                        <input type="text" id="delivery_address" name="delivery_address" maxlength="200" placeholder="House number, street, landmark or GhanaPost GPS" value="<?= old('delivery_address', $customer['customer_address'] ?? '') ?>">
-                        <small class="error-msg" id="delivery_address-error"></small>
-                    </div>
-                </div>
-                <div class="co-field">
-                    <label for="delivery_city">City / Area <span>*</span></label>
-                    <div>
-                        <input type="text" id="delivery_city" name="delivery_city" maxlength="50" placeholder="e.g. East Legon, Accra" value="<?= old('delivery_city', $customer['customer_city'] ?? '') ?>">
-                        <small class="error-msg" id="delivery_city-error"></small>
-                    </div>
-                </div>
-            </div>
-            <p class="co-note" id="pickup-note">You'll collect your order from our shop at <?= e(STORE_ADDRESS) ?>. We'll call you when it's ready.</p>
+
         </div>
 
         <div>
-            <h2 class="co-title">Delivery Method</h2>
-            <label class="co-method">
-                <input type="radio" name="delivery_method" value="pickup" <?= $oldMethod !== 'delivery' ? 'checked' : '' ?>>
+            <h2 class="co-title">Pickup</h2>
+            <div class="co-method co-pickup">
                 <span class="co-price">Free</span>
-                <span class="co-name">Pickup at our shop</span>
+                <span class="co-name">Collect from our shop</span>
                 <span class="co-time">Ready in 1 working day</span>
-            </label>
-            <label class="co-method">
-                <input type="radio" name="delivery_method" value="delivery" <?= $oldMethod === 'delivery' ? 'checked' : '' ?>>
-                <span class="co-price"><?= e(money(DELIVERY_FEE)) ?></span>
-                <span class="co-name">Delivery within Accra</span>
-                <span class="co-time">1 to 2 working days</span>
-            </label>
-            <p class="co-note">Outside Accra? Call <?= e(STORE_PHONE) ?> and we'll arrange transport.</p>
+            </div>
+            <p class="co-note">We don't deliver. Collect your order from our shop at <?= e(STORE_ADDRESS) ?>. We'll call you on the number above when it's ready. Bring your order number (shown after payment).</p>
         </div>
     </section>
 
@@ -154,8 +130,8 @@ require __DIR__ . '/layout/header.php';
         <div>
             <h2 class="co-title">Billing Summary</h2>
             <div class="bill-row"><span>Items total</span><span><?= e(money($subtotal)) ?></span></div>
-            <div class="bill-row"><span>Delivery</span><span id="fee-display" data-fee="<?= e(number_format(DELIVERY_FEE, 2, '.', '')) ?>"><?= $oldMethod === 'delivery' ? e(money(DELIVERY_FEE)) : 'Free' ?></span></div>
-            <div class="bill-row bill-total"><span>Total For Your Order</span><span id="total-display" data-subtotal="<?= e(number_format($subtotal, 2, '.', '')) ?>"><?= e(money($subtotal + ($oldMethod === 'delivery' ? DELIVERY_FEE : 0))) ?></span></div>
+            <div class="bill-row"><span>Pickup</span><span>Free</span></div>
+            <div class="bill-row bill-total"><span>Total For Your Order</span><span id="total-display"><?= e(money($subtotal)) ?></span></div>
             <button type="submit" class="btn btn-lg btn-block btn-square">Place order &amp; pay</button>
             <p class="co-note center">By placing your order you agree to our <a href="<?= e(url('views/policies.php#terms')) ?>">terms of sale</a>.</p>
         </div>

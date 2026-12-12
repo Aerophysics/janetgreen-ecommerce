@@ -13,6 +13,9 @@ if (!$id) {
 $result = (new ProductController())->deleteProduct($id);
 if ($result['success']) {
     delete_image($result['image'] ?? null, 'products');
+    foreach ($result['extra_images'] ?? [] as $f) {
+        delete_image($f, 'products');
+    }
 }
 flash($result['success'] ? 'success' : 'error', $result['success'] ? 'Product deleted.' : $result['error']);
 redirect('views/admin/products.php');

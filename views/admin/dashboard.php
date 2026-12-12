@@ -13,8 +13,8 @@ $toFulfil  = ($byStatus['paid'] ?? 0) + ($byStatus['processing'] ?? 0);
 $avgOrder  = $stats['orders'] ? $stats['revenue'] / max(1, $stats['orders'] - ($byStatus['cancelled'] ?? 0)) : 0;
 $hour      = (int) date('G');
 $greeting  = $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good evening');
-$statusLabels = ['paid' => 'New (paid)', 'processing' => 'Processing', 'out for delivery' => 'Out for delivery',
-                 'ready for pickup' => 'Ready for pickup', 'delivered' => 'Delivered', 'cancelled' => 'Cancelled'];
+$statusLabels = ['paid' => 'New (paid)', 'processing' => 'Processing', 'ready for pickup' => 'Ready for pickup',
+                 'collected' => 'Collected', 'cancelled' => 'Cancelled'];
 $pageTitle = 'Admin Dashboard';
 
 require __DIR__ . '/../layout/header.php';

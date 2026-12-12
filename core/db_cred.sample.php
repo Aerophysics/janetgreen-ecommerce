@@ -17,7 +17,6 @@ define('PAYSTACK_SECRET_KEY', 'sk_test_PASTE_YOUR_SECRET_KEY_HERE');
 // ---- Store settings --------------------------------------------------
 define('APP_NAME', 'Janet Green Plastic Ventures');
 define('APP_CURRENCY', 'GHS');
-define('DELIVERY_FEE', 25.00);          // flat delivery fee within Accra (GHS)
 define('LOW_STOCK_THRESHOLD', 10);
 define('STORE_PHONE', '0532624957');
 define('STORE_EMAIL', 'aerophysics20@gmail.com');

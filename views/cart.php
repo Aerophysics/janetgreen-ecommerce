@@ -94,7 +94,7 @@ require __DIR__ . '/layout/header.php';
     <aside class="bag-summary">
         <h2>Order Summary</h2>
         <div class="bill-row"><span>Subtotal (<?= (int) $count ?> item<?= $count === 1 ? '' : 's' ?>)</span><span><?= e(money($subtotal)) ?></span></div>
-        <div class="bill-row"><span>Delivery</span><span class="muted">Free pickup or <?= e(money(DELIVERY_FEE)) ?></span></div>
+        <div class="bill-row"><span>Pickup</span><span class="muted">Free</span></div>
         <div class="bill-row bill-total"><span>Estimated Total</span><span><?= e(money($subtotal)) ?></span></div>
         <?php if ($problems): ?>
             <button class="btn btn-lg btn-block btn-square" disabled>Checkout</button>
@@ -103,7 +103,7 @@ require __DIR__ . '/layout/header.php';
         <?php endif; ?>
         <ul class="bag-perks">
             <li>Pay securely with Mobile Money or card</li>
-            <li>Free pickup in Accra, or delivery in 1–2 days</li>
+            <li>Free pickup from our shop in Accra</li>
         </ul>
         <div class="pay-badges bag-badges" aria-label="Accepted payments">
             <span>MTN MoMo</span><span>Telecel Cash</span><span>AT Money</span><span>Visa</span><span>Mastercard</span>

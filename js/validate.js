@@ -49,9 +49,11 @@
     function checkImage(inputId) {
         var input = $(inputId);
         if (!input || !input.files || !input.files[0]) return 0;
-        var f = input.files[0];
-        if (IMAGE_TYPES.indexOf(f.type) === -1) { showError(inputId, 'Only JPG, PNG, GIF or WEBP images.'); return 1; }
-        if (f.size > MAX_IMAGE_BYTES) { showError(inputId, 'Image must be 2 MB or smaller.'); return 1; }
+        for (var i = 0; i < input.files.length; i++) {
+            var f = input.files[i];
+            if (IMAGE_TYPES.indexOf(f.type) === -1) { showError(inputId, 'Only JPG, PNG, GIF or WEBP images.'); return 1; }
+            if (f.size > MAX_IMAGE_BYTES) { showError(inputId, 'Each image must be 2 MB or smaller.'); return 1; }
+        }
         return 0;
     }
 
@@ -125,13 +127,6 @@
         if (val('delivery_name').length < 2) { showError('delivery_name', 'Enter the recipient\'s name.'); n++; }
         if ($('guest_email') && !RX.email.test(val('guest_email'))) { showError('guest_email', 'Enter a valid email address for your receipt.'); n++; }
         if (!RX.phone.test(val('delivery_phone'))) { showError('delivery_phone', 'Enter a valid phone number.'); n++; }
-        var method = form.querySelector('input[name=delivery_method]:checked');
-        if (method && method.value === 'delivery' && val('delivery_address').length < 5) {
-            showError('delivery_address', 'Enter your delivery address or landmark.'); n++;
-        }
-        if (method && method.value === 'delivery' && val('delivery_city').length < 2) {
-            showError('delivery_city', 'Enter the city or area.'); n++;
-        }
         return n;
     });
 
@@ -145,7 +140,7 @@
         ['product_cat', 'product_material'].forEach(function (id) {
             if (!val(id)) { showError(id, 'Required.'); n++; }
         });
-        return n + checkImage('product_image');
+        return n + checkImage('product_image') + checkImage('gallery');
     });
 
     // ---- Admin: category / material ---------------------------

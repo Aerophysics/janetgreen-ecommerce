@@ -56,9 +56,9 @@ require __DIR__ . '/layout/header.php';
         <div class="stats">
             <div><strong><?= (int) $productCount ?>+</strong><span>Household products</span></div>
             <div><strong><?= count($materials) ?></strong><span>Materials to choose from</span></div>
-            <div><strong>1–2 days</strong><span>Delivery in Accra</span></div>
+            <div><strong>1 day</strong><span>Ready for pickup</span></div>
         </div>
-        <p>From the kitchen to the laundry line, Janet Green brings durable plastic, stainless steel, ceramic and wooden essentials straight from the importer — at fair prices, with fast pickup or delivery across Accra.</p>
+        <p>From the kitchen to the laundry line, Janet Green brings durable plastic, stainless steel, ceramic and wooden essentials straight from the importer — at fair prices, ready for quick pickup at our shop in Accra.</p>
         <a class="btn" href="<?= e(url('views/all_products.php')) ?>">Explore the shop</a>
     </div>
 </section>
@@ -68,7 +68,7 @@ require __DIR__ . '/layout/header.php';
     <div class="section-row">
         <h2 class="section-title"><?= fancy('New Arrivals') ?></h2>
         <div class="section-note">
-            <p>Fresh stock, newly added and ready for pickup or delivery.</p>
+            <p>Fresh stock, newly added and ready for pickup.</p>
             <a href="<?= e(url('views/new_arrivals.php')) ?>">↳ Explore all</a>
         </div>
     </div>
@@ -122,8 +122,8 @@ require __DIR__ . '/layout/header.php';
             <strong>Mobile Money &amp; Card</strong><span>Secure checkout powered by Paystack.</span>
         </div>
         <div>
-            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>
-            <strong>Delivery in Accra</strong><span>Or free pickup from our shop at <?= e(STORE_ADDRESS) ?>.</span>
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 10h16l-1-5H5zM5 10v10h14V10M10 20v-5h4v5"/></svg>
+            <strong>Free pickup</strong><span>Collect from our shop at <?= e(STORE_ADDRESS) ?>, usually within 1 working day.</span>
         </div>
         <div>
             <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>

@@ -175,6 +175,35 @@ class ProductClass extends Database
         }
     }
 
+    // ---- Extra photos (other angles) ----------------------------------
+
+    /** Extra photos of one product, in display order. */
+    public function getProductImages(int $productId): array
+    {
+        return $this->fetchAll('SELECT image_id, image_file FROM product_images WHERE product_id = ?
+                                ORDER BY sort_order, image_id', 'i', [$productId]);
+    }
+
+    public function addProductImage(int $productId, string $file): void
+    {
+        $next = (int) $this->fetchValue('SELECT COALESCE(MAX(sort_order), 1) + 1 FROM product_images WHERE product_id = ?',
+                                        'i', [$productId]);
+        $this->insert('INSERT INTO product_images (product_id, image_file, sort_order) VALUES (?, ?, ?)',
+                      'isi', [$productId, $file, $next]);
+    }
+
+    /** Removes one extra photo of this product; returns its file name (null if it was not found). */
+    public function deleteProductImage(int $productId, int $imageId): ?string
+    {
+        $file = $this->fetchValue('SELECT image_file FROM product_images WHERE image_id = ? AND product_id = ?',
+                                  'ii', [$imageId, $productId]);
+        if ($file === null || $file === false) {
+            return null;
+        }
+        $this->execute('DELETE FROM product_images WHERE image_id = ?', 'i', [$imageId]);
+        return (string) $file;
+    }
+
     public function getAllProductsAdmin(string $search = ''): array
     {
         if ($search !== '') {

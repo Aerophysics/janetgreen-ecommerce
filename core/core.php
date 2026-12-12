@@ -158,8 +158,10 @@ function fancy(string $text): string
 
 function product_image_url(?string $filename): string
 {
-    if ($filename && is_file(__DIR__ . '/../images/products/' . $filename)) {
-        return url('images/products/' . rawurlencode($filename));
+    $path = __DIR__ . '/../images/products/' . $filename;
+    if ($filename && is_file($path)) {
+        // ?v= changes when the photo is replaced, so browsers and Cloudflare don't show an old copy
+        return url('images/products/' . rawurlencode($filename)) . '?v=' . filemtime($path);
     }
     return url('images/placeholder.svg');
 }
@@ -374,12 +376,58 @@ function handle_image_upload(string $field, string $folder, int $maxBytes = 2097
     if (empty($_FILES[$field]) || $_FILES[$field]['error'] === UPLOAD_ERR_NO_FILE) {
         return ['ok' => true, 'filename' => null];
     }
-    $file = $_FILES[$field];
+    return save_uploaded_image($_FILES[$field], $folder, $maxBytes);
+}
+
+/**
+ * Several images from one <input type="file" name="field[]" multiple>.
+ * All-or-nothing: if any file is invalid, the ones already saved are removed.
+ * Returns ['ok' => true, 'filenames' => [...]] or ['ok' => false, 'error' => '...'].
+ */
+function handle_image_uploads(string $field, string $folder, int $maxFiles, int $maxBytes = 2097152): array
+{
+    $files = [];
+    if (!empty($_FILES[$field]['name']) && is_array($_FILES[$field]['name'])) {
+        foreach ($_FILES[$field]['name'] as $i => $name) {
+            if ($_FILES[$field]['error'][$i] === UPLOAD_ERR_NO_FILE) {
+                continue;
+            }
+            $files[] = [
+                'name'     => $name,
+                'tmp_name' => $_FILES[$field]['tmp_name'][$i],
+                'error'    => $_FILES[$field]['error'][$i],
+                'size'     => $_FILES[$field]['size'][$i],
+            ];
+        }
+    }
+    if ($files && $maxFiles < 1) {
+        return ['ok' => false, 'error' => 'This product already has the most extra photos allowed. Remove some first.'];
+    }
+    if (count($files) > $maxFiles) {
+        return ['ok' => false, 'error' => "You can add up to $maxFiles more photo" . ($maxFiles === 1 ? '' : 's') . ' for this product.'];
+    }
+    $saved = [];
+    foreach ($files as $file) {
+        $r = save_uploaded_image($file, $folder, $maxBytes);
+        if (!$r['ok']) {
+            foreach ($saved as $f) {
+                delete_image($f, $folder);
+            }
+            return $r;
+        }
+        $saved[] = $r['filename'];
+    }
+    return ['ok' => true, 'filenames' => $saved];
+}
+
+/** Validates one entry of $_FILES and moves it into images/$folder under a random name. */
+function save_uploaded_image(array $file, string $folder, int $maxBytes = 2097152): array
+{
     if ($file['error'] !== UPLOAD_ERR_OK) {
         return ['ok' => false, 'error' => 'Image upload failed (code ' . (int) $file['error'] . ').'];
     }
     if ($file['size'] > $maxBytes) {
-        return ['ok' => false, 'error' => 'Image must be 2 MB or smaller.'];
+        return ['ok' => false, 'error' => 'Each image must be 2 MB or smaller.'];
     }
     $allowed = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp'];
     $mime    = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
@@ -462,7 +510,7 @@ function nav_groups(array $categories): array
 }
 
 // Order statuses used across the admin and customer views.
-const ORDER_STATUSES = ['paid', 'processing', 'out for delivery', 'ready for pickup', 'delivered', 'cancelled'];
+const ORDER_STATUSES = ['paid', 'processing', 'ready for pickup', 'collected', 'cancelled'];
 
 // ---------------------------------------------------------------------
 // Shared input validation (mirrors the regexes in js/validate.js and the

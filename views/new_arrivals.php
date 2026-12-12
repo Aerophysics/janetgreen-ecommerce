@@ -13,7 +13,7 @@ require __DIR__ . '/layout/header.php';
         <span class="eyebrow-dark">Just landed</span>
         <h1 class="display"><?= fancy('New Arrivals') ?></h1>
     </div>
-    <p class="muted">The latest household essentials added to our shelves — fresh stock, ready for pickup in Accra or delivery to your door.</p>
+    <p class="muted">The latest household essentials added to our shelves — fresh stock, ready for pickup at our shop in Accra.</p>
 </section>
 
 <?php if (!$latest): ?>

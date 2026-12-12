@@ -9,6 +9,7 @@ $materials  = $ctl->getAllMaterials();
 // Edit mode when ?edit_id=N is present
 $editId  = positive_int($_GET['edit_id'] ?? null);
 $product = $editId ? $ctl->getProductById($editId) : null;
+$extras  = $product ? $ctl->getProductImages($editId) : [];
 if ($editId && !$product) {
     flash('error', 'Product not found.');
     redirect('views/admin/products.php');
@@ -100,6 +101,23 @@ require __DIR__ . '/../layout/header.php';
                 <input type="file" id="product_image" name="product_image" accept="image/jpeg,image/png,image/gif,image/webp" data-preview="image-preview">
                 <?php if ($product): ?><small class="hint">Leave empty to keep the current image.</small><?php endif; ?>
                 <small class="error-msg" id="product_image-error"></small>
+            </div>
+
+            <div class="field">
+                <label for="gallery">Other angles <small class="muted">(optional, up to <?= ProductController::MAX_EXTRA_IMAGES ?> photos)</small></label>
+                <?php if ($extras): ?>
+                    <div class="gallery-admin">
+                        <?php foreach ($extras as $img): ?>
+                            <label class="gallery-admin-item">
+                                <img src="<?= e(product_image_url($img['image_file'])) ?>" alt="">
+                                <span><input type="checkbox" name="remove_images[]" value="<?= (int) $img['image_id'] ?>"> Remove</span>
+                            </label>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+                <input type="file" id="gallery" name="gallery[]" multiple accept="image/jpeg,image/png,image/gif,image/webp">
+                <small class="hint">Customers see the main photo first and these when they click it.</small>
+                <small class="error-msg" id="gallery-error"></small>
             </div>
         </div>
     </div>

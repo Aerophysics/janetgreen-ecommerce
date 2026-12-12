@@ -1,5 +1,5 @@
 /**
- * Small UX helpers: quantity stepper, checkout delivery-fee preview.
+ * Small UX helpers: quantity stepper, bag remove popup, search suggestions.
  */
 (function () {
     'use strict';
@@ -222,26 +222,82 @@
         check();
     });
 
-    // Checkout: show/hide address and update total when delivery method changes
-    var form = document.getElementById('checkout-form');
-    if (form) {
-        var feeEl = document.getElementById('fee-display');
-        var totalEl = document.getElementById('total-display');
-        var addressField = document.getElementById('address-field');
-        var fee = parseFloat(feeEl.dataset.fee);
-        var subtotal = parseFloat(totalEl.dataset.subtotal);
-        var fmt = function (n) { return 'GH₵ ' + n.toLocaleString('en-GH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+    // Product photos: the main view with arrows and the other views underneath.
+    // Clicking the photo opens a larger viewer on the same view.
+    (function () {
+        var lb = document.getElementById('pdp-lightbox');
+        var opener = document.querySelector('[data-gallery-open]');
+        if (!lb || !opener) return;
 
-        var update = function () {
-            var checked = form.querySelector('input[name=delivery_method]:checked');
-            var delivery = checked && checked.value === 'delivery';
-            feeEl.textContent = delivery ? fmt(fee) : 'Free';
-            totalEl.textContent = fmt(subtotal + (delivery ? fee : 0));
-            addressField.style.display = delivery ? '' : 'none';
-            var pickupNote = document.getElementById('pickup-note');
-            if (pickupNote) pickupNote.style.display = delivery ? 'none' : '';
-        };
-        form.querySelectorAll('input[name=delivery_method]').forEach(function (r) { r.addEventListener('change', update); });
-        update();
-    }
+        // ---- on the page: thumbnails + arrows swap the main photo
+        var mainImg = opener.querySelector('img');
+        var pageThumbs = Array.prototype.slice.call(document.querySelectorAll('[data-pdp-index]'));
+        var pageIndex = 0;
+        function showOnPage(n) {
+            if (!pageThumbs.length) return;
+            pageIndex = (n + pageThumbs.length) % pageThumbs.length;
+            mainImg.src = pageThumbs[pageIndex].dataset.full;
+            pageThumbs.forEach(function (b, i) {
+                b.classList.toggle('active', i === pageIndex);
+                b.setAttribute('aria-current', i === pageIndex ? 'true' : 'false');
+            });
+        }
+        pageThumbs.forEach(function (b, i) { b.addEventListener('click', function () { showOnPage(i); }); });
+        document.querySelectorAll('[data-pdp-step]').forEach(function (b) {
+            b.addEventListener('click', function () { showOnPage(pageIndex + Number(b.dataset.pdpStep)); });
+        });
+
+        // ---- the larger viewer
+        if (typeof lb.showModal !== 'function') return;
+        var items = Array.prototype.slice.call(lb.querySelectorAll('[data-lb-index]'));
+        var img = lb.querySelector('.lb-img');
+        var count = lb.querySelector('.lb-count');
+        var title = lb.dataset.title || '';
+        var current = 0;
+
+        function show(n) {
+            current = (n + items.length) % items.length;
+            img.src = items[current].dataset.full;
+            img.alt = title + (items.length > 1 ? ' — photo ' + (current + 1) + ' of ' + items.length : '');
+            if (count) count.textContent = (current + 1) + ' / ' + items.length;
+            items.forEach(function (b, i) {
+                b.classList.toggle('active', i === current);
+                if (b.tagName === 'BUTTON') b.setAttribute('aria-current', i === current ? 'true' : 'false');
+            });
+        }
+
+        opener.addEventListener('click', function () {
+            lb.querySelectorAll('img[data-src]').forEach(function (t) { t.src = t.dataset.src; t.removeAttribute('data-src'); });
+            show(pageIndex);
+            lb.showModal();
+            document.documentElement.classList.add('lb-open');
+        });
+        lb.addEventListener('close', function () {
+            document.documentElement.classList.remove('lb-open');
+            showOnPage(current);   // keep the page on the view the customer ended on
+        });
+
+        lb.addEventListener('click', function (e) {
+            if (e.target === lb || e.target.closest('[data-lb-close]')) { lb.close(); return; }
+            var step = e.target.closest('[data-lb-step]');
+            if (step) { show(current + Number(step.dataset.lbStep)); return; }
+            var thumb = e.target.closest('button[data-lb-index]');
+            if (thumb) show(Number(thumb.dataset.lbIndex));
+        });
+        lb.addEventListener('keydown', function (e) {
+            if (items.length < 2) return;
+            if (e.key === 'ArrowRight') { show(current + 1); e.preventDefault(); }
+            if (e.key === 'ArrowLeft')  { show(current - 1); e.preventDefault(); }
+        });
+
+        // swipe left / right on phones
+        var startX = null;
+        img.addEventListener('touchstart', function (e) { startX = e.touches[0].clientX; }, { passive: true });
+        img.addEventListener('touchend', function (e) {
+            if (startX === null || items.length < 2) return;
+            var dx = e.changedTouches[0].clientX - startX;
+            if (Math.abs(dx) > 40) show(current + (dx < 0 ? 1 : -1));
+            startX = null;
+        });
+    })();
 })();

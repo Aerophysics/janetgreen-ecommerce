@@ -13,7 +13,8 @@ if (!$product) {
     flash('error', 'That product could not be found.');
     redirect('views/all_products.php');
 }
-$stock = (int) $product['product_stock'];
+$stock   = (int) $product['product_stock'];
+$gallery = $ctl->getGallery($product);   // main photo first, then the other angles
 
 // "You may also like": same category first, topped up with other products to fill a row of 4.
 $related = $ctl->getRelatedProducts((int) $product['product_cat'], $id);
@@ -47,14 +48,37 @@ require __DIR__ . '/layout/header.php';
 </nav>
 
 <div class="pdp">
-    <!-- Photo ---------------------------------------------------------------->
+    <!-- Photos: main view with arrows, the other views underneath; click to enlarge -->
+    <div class="pdp-media">
     <div class="pdp-gallery">
-        <img src="<?= e(product_image_url($product['product_image'])) ?>" alt="<?= e($product['product_title']) ?>">
+        <button type="button" class="pdp-zoom" data-gallery-open aria-label="Enlarge photo">
+            <img class="pdp-main-img" src="<?= e(product_image_url($gallery[0])) ?>" alt="<?= e($product['product_title']) ?>">
+        </button>
+        <span class="pdp-zoom-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"/></svg>
+        </span>
+        <?php if (count($gallery) > 1): ?>
+            <div class="pdp-arrows">
+                <button type="button" data-pdp-step="-1" aria-label="Previous photo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 5l-7 7 7 7"/></svg></button>
+                <button type="button" data-pdp-step="1" aria-label="Next photo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5l7 7-7 7"/></svg></button>
+            </div>
+        <?php endif; ?>
         <?php if ($stock < 1): ?>
             <span class="badge badge-out">Out of stock</span>
         <?php elseif ($stock <= 5): ?>
             <span class="badge badge-low">Almost gone</span>
         <?php endif; ?>
+    </div>
+    <?php if (count($gallery) > 1): ?>
+        <div class="pdp-thumbs" role="group" aria-label="Product views">
+            <?php foreach ($gallery as $i => $file): ?>
+                <button type="button" class="<?= $i === 0 ? 'active' : '' ?>" data-pdp-index="<?= $i ?>"
+                        data-full="<?= e(product_image_url($file)) ?>" aria-label="View <?= $i + 1 ?> of <?= count($gallery) ?>" aria-current="<?= $i === 0 ? 'true' : 'false' ?>">
+                    <img src="<?= e(product_image_url($file)) ?>" alt="" loading="lazy">
+                </button>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
     </div>
 
     <!-- Buying panel ----------------------------------------------------------->
@@ -68,7 +92,7 @@ require __DIR__ . '/layout/header.php';
         </dl>
 
         <p class="pdp-stock <?= $stock < 1 ? 'out' : ($stock <= 5 ? 'low' : 'in') ?>">
-            <span></span><?= $stock < 1 ? 'Out of stock — check back soon' : ($stock <= 5 ? "Only $stock left — order soon" : 'In stock, ready for pickup or delivery') ?>
+            <span></span><?= $stock < 1 ? 'Out of stock — check back soon' : ($stock <= 5 ? "Only $stock left — order soon" : 'In stock, ready for pickup') ?>
         </p>
 
         <?php if ($stock > 0): ?>
@@ -96,10 +120,6 @@ require __DIR__ . '/layout/header.php';
                 <span><strong>Free pickup</strong> from our shop in <?= e(STORE_ADDRESS) ?></span>
             </li>
             <li>
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>
-                <span><strong>Delivery within Accra</strong> for <?= e(money(DELIVERY_FEE)) ?>, in 1–2 working days</span>
-            </li>
-            <li>
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>
                 <span><strong>Pay securely</strong> with Mobile Money or card</span>
             </li>
@@ -119,10 +139,10 @@ require __DIR__ . '/layout/header.php';
                 </dl>
             </details>
             <details>
-                <summary>Delivery &amp; Pickup</summary>
+                <summary>Pickup</summary>
                 <div>
-                    <p>Collect for free from our shop in <?= e(STORE_ADDRESS) ?>, or have it delivered anywhere in Accra for <?= e(money(DELIVERY_FEE)) ?> (1–2 working days).</p>
-                    <p>All sales are final, so please check your items at pickup or delivery. <a href="<?= e(url('views/policies.php#terms')) ?>">Terms of sale</a></p>
+                    <p>Collect for free from our shop in <?= e(STORE_ADDRESS) ?>, usually ready within 1 working day. We call you when it's ready. We don't offer delivery.</p>
+                    <p>All sales are final, so please check your items when you collect them. <a href="<?= e(url('views/policies.php#terms')) ?>">Terms of sale</a></p>
                 </div>
             </details>
         </div>
@@ -136,6 +156,28 @@ require __DIR__ . '/layout/header.php';
         <?php endif; ?>
     </div>
 </div>
+
+<dialog class="lightbox" id="pdp-lightbox" aria-label="Photos of <?= e($product['product_title']) ?>" data-title="<?= e($product['product_title']) ?>">
+    <button type="button" class="lb-close" data-lb-close aria-label="Close">&times;</button>
+    <div class="lb-stage">
+        <?php if (count($gallery) > 1): ?><button type="button" class="lb-nav lb-prev" data-lb-step="-1" aria-label="Previous photo">&#8249;</button><?php endif; ?>
+        <img class="lb-img" alt="">
+        <?php if (count($gallery) > 1): ?><button type="button" class="lb-nav lb-next" data-lb-step="1" aria-label="Next photo">&#8250;</button><?php endif; ?>
+    </div>
+    <?php if (count($gallery) > 1): ?>
+        <p class="lb-count" aria-live="polite"></p>
+        <div class="lb-thumbs">
+            <?php foreach ($gallery as $i => $file): ?>
+                <!-- photos load only when the viewer is opened (data-src) -->
+                <button type="button" data-lb-index="<?= $i ?>" data-full="<?= e(product_image_url($file)) ?>" aria-label="Photo <?= $i + 1 ?>">
+                    <img data-src="<?= e(product_image_url($file)) ?>" alt="">
+                </button>
+            <?php endforeach; ?>
+        </div>
+    <?php else: ?>
+        <span hidden data-lb-index="0" data-full="<?= e(product_image_url($gallery[0])) ?>"></span>
+    <?php endif; ?>
+</dialog>
 
 <?php if ($related): ?>
 <section class="home-section pdp-related">

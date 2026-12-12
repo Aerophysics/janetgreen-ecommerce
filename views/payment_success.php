@@ -18,14 +18,14 @@ $pageTitle = 'Order Confirmed';
 require __DIR__ . '/layout/header.php';
 ?>
 
-<ol class="steps"><li class="done">Cart</li><li class="done">Delivery</li><li class="done">Payment</li><li class="on">Done</li></ol>
+<ol class="steps"><li class="done">Cart</li><li class="done">Details</li><li class="done">Payment</li><li class="on">Done</li></ol>
 
 <div class="success-banner">
     <div class="tick">✓</div>
     <div>
         <h1>Thank you! Your payment was successful.</h1>
         <p>Your order <strong>#<?= e($order['invoice_no']) ?></strong> has been received.
-           <?= $order['delivery_method'] === 'delivery' ? 'We will call you to arrange delivery.' : 'We will call you when it is ready for pickup.' ?></p>
+           We will call you when it is ready for pickup at our shop.</p>
     </div>
 </div>
 

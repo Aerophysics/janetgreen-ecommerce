@@ -22,7 +22,7 @@ $pageTitle    = 'Payment';
 require __DIR__ . '/layout/header.php';
 ?>
 
-<ol class="steps"><li class="done">Cart</li><li class="done">Delivery</li><li class="on">Payment</li><li>Done</li></ol>
+<ol class="steps"><li class="done">Cart</li><li class="done">Details</li><li class="on">Payment</li><li>Done</li></ol>
 <h1 class="page-title">Payment</h1>
 
 <?php if ($cartChanged): ?>
@@ -43,12 +43,12 @@ require __DIR__ . '/layout/header.php';
             </tbody>
             <tfoot>
                 <tr><td colspan="3" class="num">Subtotal</td><td class="num"><?= e(money($checkout['subtotal'])) ?></td></tr>
-                <tr><td colspan="3" class="num"><?= $checkout['method'] === 'delivery' ? 'Delivery' : 'Pickup' ?></td><td class="num"><?= e(money($checkout['fee'])) ?></td></tr>
+                <tr><td colspan="3" class="num">Pickup</td><td class="num"><?= e(money($checkout['fee'])) ?></td></tr>
                 <tr class="grand"><td colspan="3" class="num">Total</td><td class="num"><?= e(money($checkout['total'])) ?></td></tr>
             </tfoot>
         </table>
         </div>
-        <p class="small muted"><strong><?= $checkout['method'] === 'delivery' ? 'Deliver to' : 'Pickup by' ?>:</strong>
+        <p class="small muted"><strong>Pickup by:</strong>
             <?= e($checkout['name']) ?>, <?= e($checkout['phone']) ?> — <?= e($checkout['address']) ?>
             · <a href="<?= e(url('views/checkout.php')) ?>">change</a></p>
     </div>

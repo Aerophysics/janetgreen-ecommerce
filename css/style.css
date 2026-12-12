@@ -261,6 +261,10 @@ section { margin-bottom: 48px; }
 .policy-card ul { margin: 0; padding-left: 1.1em; }
 .policy-card li { margin-bottom: 10px; font-size: 1.05rem; color: #3c403c; }
 .policy-card li::marker { color: var(--gold-dark); }
+.policy-card h3 { font-size: 1.15rem; font-weight: 600; margin: 22px 0 6px; }
+.policy-card p { font-size: 1.05rem; color: #3c403c; margin: 0 0 10px; line-height: 1.6; }
+.policy-card .policy-intro { font-size: 1.12rem; color: var(--ink); }
+.policy-card p + ul { margin-top: 4px; }
 .policy-icon { display: inline-flex; width: 48px; height: 48px; border-radius: 50%; background: #fff; color: var(--green); align-items: center; justify-content: center; }
 
 /* ---- Sign in / Register (photo panel + form) ---------------------- */
@@ -445,8 +449,8 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--i
 .status { display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: .7rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; background: var(--tile); white-space: nowrap; }
 .status-paid { background: #e6edf7; color: #234a7d; }
 .status-processing { background: var(--gold-soft); color: #7d5a17; }
-.status-out-for-delivery, .status-ready-for-pickup { background: #efe8f7; color: #57357f; }
-.status-delivered { background: var(--green-soft); color: var(--green); }
+.status-ready-for-pickup { background: #efe8f7; color: #57357f; }
+.status-collected { background: var(--green-soft); color: var(--green); }
 .status-cancelled { background: var(--red-soft); color: var(--red); }
 
 /* ---- Forms ---------------------------------------------------------- */
@@ -620,7 +624,7 @@ body.is-home .header-search { color: #fff; }
 .bag-count {
     position: absolute; top: 0; right: -2px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px;
     background: var(--ink); color: #fff; font-size: .72rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center;
-    font-family: system-ui, -apple-system, sans-serif; border: 2px solid #fff;
+    font-family: var(--sans); border: 2px solid #fff;
 }
 body.is-home .bag-count { border-color: transparent; background: #fff; color: var(--ink); }
 .minicart { width: 380px; padding: 24px; }
@@ -640,7 +644,7 @@ body.is-home .bag-count { border-color: transparent; background: #fff; color: va
 .minicart .btn + .btn { margin-top: 10px; }
 
 /* Square, uppercase buttons (Coach-style) */
-.btn-square { border-radius: 0; text-transform: uppercase; letter-spacing: .14em; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: .9rem; font-weight: 600; padding-top: 15px; padding-bottom: 15px; }
+.btn-square { border-radius: 0; text-transform: uppercase; letter-spacing: .14em; font-family: var(--sans); font-size: .9rem; font-weight: 600; padding-top: 15px; padding-bottom: 15px; }
 
 /* =====================================================================
    Sign in / Create account page
@@ -684,7 +688,7 @@ body.is-home .bag-count { border-color: transparent; background: #fff; color: va
 .co-title { font-size: 1.55rem; font-weight: 700; letter-spacing: 0; padding-bottom: 12px; margin-bottom: 22px; border-bottom: 1.5px solid var(--ink); }
 .co-title-row { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1.5px solid var(--ink); margin-bottom: 18px; }
 .co-title-row .co-title { border: 0; margin: 0; }
-.co-secure { font-size: .74rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; font-family: system-ui, -apple-system, sans-serif; }
+.co-secure { font-size: .74rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; font-family: var(--sans); }
 .co-sub { margin-bottom: 14px; font-size: 1.08rem; }
 .co-table { border-top: 0; }
 .co-row { display: grid; grid-template-columns: 1fr 120px 150px 150px; gap: 16px; align-items: center; }
@@ -703,13 +707,14 @@ body.is-home .bag-count { border-color: transparent; background: #fff; color: va
 .co-note { color: var(--muted); font-size: .98rem; margin-top: 10px; }
 .co-method { display: grid; grid-template-columns: 26px 110px 1fr auto; gap: 12px; align-items: center; padding: 14px 4px; border-bottom: 1px solid var(--line); cursor: pointer; font-size: 1.08rem; }
 .co-method input { width: 20px; height: 20px; accent-color: var(--ink); margin: 0; }
+.co-method.co-pickup { grid-template-columns: 70px 1fr auto; cursor: default; }
 .co-time { color: var(--muted); }
 .pay-tiles { display: flex; gap: 14px; flex-wrap: wrap; }
 .pay-tile { position: relative; width: 200px; min-height: 150px; justify-content: center; padding: 18px 14px 14px; background: var(--tile); border: 1.5px solid transparent; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
 .pay-tile input { position: absolute; opacity: 0; pointer-events: none; }
 .pay-tile:has(input:checked) { background: #fff; border-color: var(--ink); box-shadow: 0 4px 14px rgba(0, 0, 0, .08); }
 .pay-tile:has(input:focus-visible) { outline: 2px solid var(--green); outline-offset: 2px; }
-.pay-logo { height: 40px; display: inline-flex; align-items: center; justify-content: center; font-family: system-ui, -apple-system, sans-serif; font-weight: 800; }
+.pay-logo { height: 40px; display: inline-flex; align-items: center; justify-content: center; font-family: var(--sans); font-weight: 800; }
 .pay-logo.momo { background: #ffcc00; color: #1a1a1a; padding: 0 14px; border-radius: 8px; font-size: 1.1rem; }
 .pay-logo.card b { color: #1a1f71; font-style: italic; font-size: 1.35rem; margin-right: 8px; }
 .pay-logo.card i { width: 22px; height: 22px; border-radius: 50%; background: #eb001b; display: inline-block; }
@@ -738,6 +743,7 @@ body.is-home .bag-count { border-color: transparent; background: #fff; color: va
     .co-field { grid-template-columns: 1fr; gap: 6px; }
     .co-field label { padding-top: 0; }
     .co-method { grid-template-columns: 24px 90px 1fr; }
+    .co-method.co-pickup { grid-template-columns: 60px 1fr; }
     .co-time { grid-column: 3; font-size: .95rem; }
 }
 @media (max-width: 640px) {
@@ -888,9 +894,60 @@ body.is-home .bag-count { border-color: transparent; background: #fff; color: va
    ===================================================================== */
 .pdp-crumbs { margin-bottom: 18px; }
 .pdp { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 64px; align-items: start; margin-bottom: 72px; }
-.pdp-gallery { position: relative; background: var(--tile); aspect-ratio: 4 / 4.4; overflow: hidden; }
+.pdp-gallery { position: relative; background: var(--tile); aspect-ratio: 1; overflow: hidden; }
 .pdp-gallery img { width: 100%; height: 100%; object-fit: cover; }
 .pdp-gallery .badge { position: absolute; top: 18px; left: 18px; font-size: .78rem; padding: 6px 14px; }
+.pdp-zoom { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; position: relative; }
+.pdp-zoom:focus-visible { outline: 3px solid var(--green); outline-offset: -3px; }
+.pdp-zoom-icon { position: absolute; left: 18px; bottom: 18px; width: 52px; height: 52px; border-radius: 50%; background: var(--ink); color: #fff;
+                 display: flex; align-items: center; justify-content: center; pointer-events: none; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+.pdp-arrows { position: absolute; right: 18px; bottom: 18px; display: flex; gap: 10px; }
+.pdp-arrows button { width: 52px; height: 52px; border: 0; border-radius: 50%; background: #fff; color: var(--ink); cursor: pointer;
+                     display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(0,0,0,.12); transition: background .15s, transform .15s; }
+.pdp-arrows button:hover { background: var(--tile-hover); }
+.pdp-arrows button:focus-visible, .pdp-thumbs button:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.pdp-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 12px; margin-top: 12px; }
+.pdp-thumbs button { padding: 0; border: 2px solid transparent; background: var(--tile); aspect-ratio: 1; cursor: pointer; opacity: .75; transition: opacity .15s, border-color .15s; }
+.pdp-thumbs button:hover { opacity: 1; }
+.pdp-thumbs button.active { border-color: var(--ink); opacity: 1; }
+.pdp-thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Photo viewer (product page) */
+html.lb-open { overflow: hidden; }
+.lightbox { border: 0; margin: auto; width: min(820px, calc(100vw - 32px)); max-width: 100vw; max-height: calc(100vh - 32px); height: fit-content;
+            background: #fff; color: var(--ink); display: none; flex-direction: column; align-items: center; gap: 10px; padding: 18px 18px 16px; border-radius: 18px; }
+.lightbox[open] { display: flex; animation: dialog-in .16s ease-out; }
+.lightbox::backdrop { background: rgba(20, 24, 20, .72); }
+.lb-close { position: absolute; top: 10px; right: 12px; z-index: 2; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--tile);
+            font-size: 1.9rem; line-height: 1; cursor: pointer; color: var(--ink); }
+.lb-close:hover { background: var(--tile-hover); }
+.lb-stage { position: relative; height: min(500px, 58vh); width: 100%; display: flex; align-items: center; justify-content: center; background: var(--tile); }
+.lb-img { max-width: 84%; max-height: 86%; object-fit: contain; display: block; user-select: none; }
+.lb-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border: 0; border-radius: 50%; background: rgba(255,255,255,.95);
+          box-shadow: 0 4px 14px rgba(0,0,0,.15); font-size: 2rem; line-height: 1; cursor: pointer; color: var(--ink); }
+.lb-nav:hover { background: #fff; }
+.lb-prev { left: 14px; } .lb-next { right: 14px; }
+.lb-count { margin: 0; font-size: .95rem; color: var(--muted); }
+.lb-thumbs { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.lb-thumbs button { width: 74px; height: 74px; padding: 0; border: 2px solid transparent; background: var(--tile); cursor: pointer; opacity: .7; transition: opacity .15s, border-color .15s; }
+.lb-thumbs button:hover { opacity: 1; }
+.lb-thumbs button.active { border-color: var(--ink); opacity: 1; }
+.lb-thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lightbox button:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+@media (max-width: 640px) {
+    .lightbox { padding: 60px 10px 12px; }
+    .lb-nav { width: 40px; height: 40px; font-size: 1.6rem; }
+    .lb-thumbs button { width: 58px; height: 58px; }
+    .pdp-zoom-icon, .pdp-arrows button { width: 44px; height: 44px; }
+    .pdp-zoom-icon { left: 12px; bottom: 12px; } .pdp-arrows { right: 12px; bottom: 12px; }
+    .pdp-thumbs { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+}
+
+/* Admin: extra product photos */
+.gallery-admin { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; margin-bottom: 10px; }
+.gallery-admin-item { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; cursor: pointer; }
+.gallery-admin-item img { width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--tile); border-radius: 8px; }
+.gallery-admin-item span { display: flex; align-items: center; gap: 5px; }
 .pdp-info { position: sticky; top: 20px; padding-top: 6px; }
 .pdp-eyebrow { font-size: .82rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
 .pdp-title { font-size: clamp(2.1rem, 3.4vw, 3.1rem); font-weight: 700; letter-spacing: -.01em; line-height: 1.08; margin: 0 0 14px; }
@@ -1004,11 +1061,13 @@ a.kpi:hover { background: var(--tile-hover); color: var(--ink); }
 }
 
 /* =====================================================================
-   Roboto on every page (the logo wordmark and the home hero title keep Cormorant)
+   Inter on every page, Inter Tight for large headings (free, OFL licence; close to SF Pro).
+   The logo wordmark and the home hero title keep Cormorant Garamond.
    ===================================================================== */
 html.page-inner { font-size: 16.5px; }
 html.page-inner body {
-    --sans: 'Roboto', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+    --sans: 'Inter', 'Helvetica Neue', 'Segoe UI', Arial, sans-serif;
+    --heading: 'Inter Tight', 'Inter', 'Helvetica Neue', Arial, sans-serif;
     font-variant-numeric: normal;
 }
 /* the decorative first letters belong to the serif look, so they become plain here */
@@ -1018,7 +1077,9 @@ html.page-inner .pdp-title, html.page-inner .account-title { letter-spacing: -.0
 html.page-inner .price-lg, html.page-inner .pay-amount, html.page-inner .section-note a { font-family: var(--sans); }
 @media (max-width: 640px) { html.page-inner { font-size: 16px; } }
 /* Home hero title keeps the original Cormorant Garamond look, a touch lighter than before */
-html.page-inner .hero-title { font-weight: 400; }
+html.page-inner h1, html.page-inner h2, html.page-inner .display, html.page-inner .section-title,
+html.page-inner .page-title, html.page-inner .pdp-title, html.page-inner .account-title { font-family: var(--heading); letter-spacing: -.005em; }
+html.page-inner .hero-title { font-family: var(--serif); font-weight: 400; }
 html.page-inner .hero-title .script { font-family: var(--script); font-style: italic; font-weight: 400; }
 
 /* ---- Sidebar: department back link */
