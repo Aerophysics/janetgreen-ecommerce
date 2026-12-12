@@ -21,7 +21,7 @@ function log_error(string $message): void
 {
     $line = sprintf("[%s] [%s] [%s] %s\n",
         date('Y-m-d H:i:s'),
-        $_SERVER['REMOTE_ADDR'] ?? 'cli',
+        function_exists('get_ip') && isset($_SERVER['REMOTE_ADDR']) ? get_ip() : 'cli',
         $_SERVER['REQUEST_URI'] ?? '-',
         $message
     );
@@ -43,8 +43,13 @@ date_default_timezone_set('Africa/Accra');
 
 function is_https(): bool
 {
-    return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-        || (($_SERVER['SERVER_PORT'] ?? '') == 443);
+    if ((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['SERVER_PORT'] ?? '') == 443)) {
+        return true;
+    }
+    // Behind the Cloudflare tunnel: the tunnel connects from this machine and
+    // reports the visitor's scheme. Only trusted for local connections.
+    $local = in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true);
+    return $local && strtolower($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
 }
 
 if (session_status() === PHP_SESSION_NONE) {
@@ -81,8 +86,21 @@ spl_autoload_register(function (string $class) {
 // ---------------------------------------------------------------------
 // Base URL (works in a sub-folder on localhost or at a domain root)
 // ---------------------------------------------------------------------
+/** True when the request came in on the public domain (PUBLIC_HOST in db_cred.php). */
+function on_public_host(): bool
+{
+    if (!defined('PUBLIC_HOST') || PUBLIC_HOST === '') {
+        return false;
+    }
+    $host = strtolower(preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? ''));
+    return $host === strtolower(PUBLIC_HOST) || $host === 'www.' . strtolower(PUBLIC_HOST);
+}
+
 if (!defined('BASE_URL')) {
-    if (defined('BASE_URL_OVERRIDE') && BASE_URL_OVERRIDE !== '') {
+    if (on_public_host()) {
+        // The domain serves the shop at its root (Cloudflare adds the server folder).
+        define('BASE_URL', '/');
+    } elseif (defined('BASE_URL_OVERRIDE') && BASE_URL_OVERRIDE !== '') {
         define('BASE_URL', rtrim(BASE_URL_OVERRIDE, '/') . '/');
     } else {
         // Script path inside the app (e.g. /views/home.php) removed from the URL path
@@ -119,7 +137,9 @@ function url(string $path = ''): string
 function absolute_url(string $path = ''): string
 {
     if (defined('APP_URL') && APP_URL !== '') {
-        return rtrim(APP_URL, '/') . '/' . ltrim(url($path), '/');
+        // On the public domain the shop sits at the root, whichever address this request used.
+        $p = (defined('PUBLIC_HOST') && PUBLIC_HOST !== '') ? '/' . ltrim($path, '/') : url($path);
+        return rtrim(APP_URL, '/') . '/' . ltrim($p, '/');
     }
     $host = preg_replace('/[^A-Za-z0-9.\-:]/', '', $_SERVER['HTTP_HOST'] ?? 'localhost');
     return (is_https() ? 'https' : 'http') . '://' . $host . url($path);
@@ -175,10 +195,21 @@ function redirect_back(string $fallback = 'index.php'): void
 // Request helpers
 // ---------------------------------------------------------------------
 
-/** Client IP. REMOTE_ADDR only — X-Forwarded-For is client-controlled. */
+/**
+ * Client IP. Normally REMOTE_ADDR only — X-Forwarded-For is client-controlled.
+ * Requests through the Cloudflare tunnel arrive from this machine (127.0.0.1),
+ * so for those the visitor's address is taken from Cloudflare's CF-Connecting-IP.
+ */
 function get_ip(): string
 {
-    return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+    $remote = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+    if (in_array($remote, ['127.0.0.1', '::1'], true)) {
+        $cf = trim((string) ($_SERVER['HTTP_CF_CONNECTING_IP'] ?? ''));
+        if ($cf !== '' && filter_var($cf, FILTER_VALIDATE_IP)) {
+            return $cf;
+        }
+    }
+    return $remote;
 }
 
 /** trim + strip_tags for plain-text input. */

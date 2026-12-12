@@ -34,3 +34,6 @@ define('BASE_URL_OVERRIDE', '');
 // Full public address of the site, used in e-mailed links (password reset).
 // Scheme + domain only, no folder. Leave empty on localhost; live e.g. 'https://www.yourdomain.com'.
 define('APP_URL', '');
+// Public domain that serves the shop at its root through a proxy/tunnel, e.g. 'janetgreen.org'.
+// Leave empty when the site is reached directly.
+define('PUBLIC_HOST', '');
