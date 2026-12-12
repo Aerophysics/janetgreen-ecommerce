@@ -1,21 +1,33 @@
 <?php
 /**
- * Model: products, categories, brands and materials. SQL only.
+ * Model: products, categories and materials. SQL only.
  */
 class ProductClass extends Database
 {
     /** Shared SELECT for product listings (joins taxonomy names). */
     private const PRODUCT_SELECT =
-        'SELECT p.*, c.cat_name, b.brand_name, m.material_name
+        'SELECT p.*, c.cat_name, m.material_name
          FROM products p
          JOIN categories c ON c.cat_id = p.product_cat
-         JOIN brands b     ON b.brand_id = p.product_brand
          JOIN materials m  ON m.material_id = p.product_material';
+
+    /** Storefront rule: products with no stock are not listed (admins still see them). */
+    private const IN_STOCK = 'p.product_stock > 0';
+
+    /** Price bands for the shop filter: key => [label, min, max] (max exclusive, null = no limit). */
+    public const PRICE_BANDS = [
+        'u30'    => ['Under GH₵ 30',       0,   30],
+        '30-60'  => ['GH₵ 30 – 60',       30,   60],
+        '60-120' => ['GH₵ 60 – 120',      60,  120],
+        'o120'   => ['GH₵ 120 and above', 120, null],
+    ];
+
+    /** Titles that describe a set or multipack, e.g. "(6 pcs)", "Set of 3", "24-Piece", "Pack". */
+    private const SET_SQL = "p.product_title REGEXP '(pcs|set|pack|piece)'";
 
     /** Whitelist of taxonomy tables → [id column, name column, products FK column]. */
     private const TAXONOMIES = [
         'categories' => ['cat_id', 'cat_name', 'product_cat'],
-        'brands'     => ['brand_id', 'brand_name', 'product_brand'],
         'materials'  => ['material_id', 'material_name', 'product_material'],
     ];
 
@@ -37,28 +49,29 @@ class ProductClass extends Database
         }
     }
 
-    private function taxAll(string $table): array
+    private function taxAll(string $table, bool $inStockOnly = false): array
     {
         [$idCol, $nameCol, $fk] = self::TAXONOMIES[$table];
+        $stock = $inStockOnly ? ' AND ' . self::IN_STOCK : '';
         return $this->fetchAll(
             "SELECT t.*, COUNT(p.product_id) AS product_count
-             FROM $table t LEFT JOIN products p ON p.$fk = t.$idCol
+             FROM $table t LEFT JOIN products p ON p.$fk = t.$idCol$stock
              GROUP BY t.$idCol ORDER BY t.$nameCol ASC"
         );
     }
 
     /**
-     * Materials or brands that have products inside a set of categories, with
+     * Materials that have products inside a set of categories, with
      * counts for that set only (used by the shop sidebar). Empty $catIds = whole shop.
      */
     public function taxCountsInCategories(string $table, array $catIds): array
     {
-        if (!in_array($table, ['materials', 'brands'], true)) {
+        if (!in_array($table, ['materials'], true)) {
             return [];
         }
         [$idCol, $nameCol, $fk] = self::TAXONOMIES[$table];
         $ids = array_values(array_filter(array_map('intval', $catIds)));
-        $where = $ids ? ' WHERE p.product_cat IN (' . implode(',', array_fill(0, count($ids), '?')) . ')' : '';
+        $where = ' WHERE ' . self::IN_STOCK . ($ids ? ' AND p.product_cat IN (' . implode(',', array_fill(0, count($ids), '?')) . ')' : '');
         return $this->fetchAll(
             "SELECT t.*, COUNT(p.product_id) AS product_count
              FROM $table t JOIN products p ON p.$fk = t.$idCol$where
@@ -101,13 +114,6 @@ class ProductClass extends Database
         }
     }
 
-    // ---- Brands ------------------------------------------------------
-    public function addBrand(string $name): bool            { return $this->taxAdd('brands', $name); }
-    public function getAllBrands(): array                    { return $this->taxAll('brands'); }
-    public function getBrandById(int $id): ?array            { return $this->taxById('brands', $id); }
-    public function updateBrand(int $id, string $name): bool { return $this->taxUpdate('brands', $id, $name); }
-    public function deleteBrand(int $id): bool               { return $this->taxDelete('brands', $id); }
-
     // ---- Categories --------------------------------------------------
     public function addCategory(string $name): bool            { return $this->taxAdd('categories', $name); }
     public function getAllCategories(): array                  { return $this->taxAll('categories'); }
@@ -126,26 +132,26 @@ class ProductClass extends Database
     // Products — admin
     // =================================================================
 
-    public function addProduct(int $cat, int $brand, int $material, string $title, float $price,
+    public function addProduct(int $cat, int $material, string $title, float $price,
                                int $stock, string $desc, ?string $image, string $keywords): int
     {
         return $this->insert(
-            'INSERT INTO products (product_cat, product_brand, product_material, product_title, product_price,
+            'INSERT INTO products (product_cat, product_material, product_title, product_price,
                                    product_stock, product_desc, product_image, product_keywords)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-            'iiisdisss', [$cat, $brand, $material, $title, $price, $stock, $desc, $image, $keywords]
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            'iisdisss', [$cat, $material, $title, $price, $stock, $desc, $image, $keywords]
         );
     }
 
-    public function updateProduct(int $id, int $cat, int $brand, int $material, string $title, float $price,
+    public function updateProduct(int $id, int $cat, int $material, string $title, float $price,
                                   int $stock, string $desc, ?string $image, string $keywords): bool
     {
         $this->execute(
-            'UPDATE products SET product_cat = ?, product_brand = ?, product_material = ?, product_title = ?,
+            'UPDATE products SET product_cat = ?, product_material = ?, product_title = ?,
                                  product_price = ?, product_stock = ?, product_desc = ?, product_image = ?,
                                  product_keywords = ?
              WHERE product_id = ?',
-            'iiisdisssi', [$cat, $brand, $material, $title, $price, $stock, $desc, $image, $keywords, $id]
+            'iisdisssi', [$cat, $material, $title, $price, $stock, $desc, $image, $keywords, $id]
         );
         return true;
     }
@@ -194,6 +200,61 @@ class ProductClass extends Database
     // Products — storefront
     // =================================================================
 
+    /** Categories / materials with counts of in-stock products only (for the shop menus). */
+    public function getShopCategories(): array { return $this->taxAll('categories', true); }
+    public function getShopMaterials(): array  { return $this->taxAll('materials', true); }
+
+    /**
+     * In-stock product counts per price band and per pack type, inside a set of
+     * categories (empty = whole shop), optionally within one material.
+     * Returns ['price' => [band => n], 'pack' => ['set' => n, 'single' => n]]
+     */
+    public function shopFacetCounts(array $catIds, int $material = 0): array
+    {
+        $ids    = array_values(array_filter(array_map('intval', $catIds)));
+        $where  = [self::IN_STOCK];
+        $types  = '';
+        $params = [];
+        if ($ids) {
+            $where[] = 'p.product_cat IN (' . implode(',', array_fill(0, count($ids), '?')) . ')';
+            $types  .= str_repeat('i', count($ids));
+            array_push($params, ...$ids);
+        }
+        if ($material) {
+            $where[] = 'p.product_material = ?';
+            $types  .= 'i';
+            $params[] = $material;
+        }
+        $cols = [];
+        foreach (self::PRICE_BANDS as $key => [, $lo, $hi]) {
+            $cols[] = 'SUM(p.product_price >= ' . (float) $lo . ($hi !== null ? ' AND p.product_price < ' . (float) $hi : '') . ") AS `p_$key`";
+        }
+        $cols[] = 'SUM(' . self::SET_SQL . ') AS pack_set';
+        $cols[] = 'SUM(NOT ' . self::SET_SQL . ') AS pack_single';
+        $row = $this->fetchOne('SELECT ' . implode(', ', $cols) . ' FROM products p WHERE ' . implode(' AND ', $where), $types, $params) ?? [];
+
+        $out = ['price' => [], 'pack' => ['set' => (int) ($row['pack_set'] ?? 0), 'single' => (int) ($row['pack_single'] ?? 0)]];
+        foreach (array_keys(self::PRICE_BANDS) as $key) {
+            $out['price'][$key] = (int) ($row["p_$key"] ?? 0);
+        }
+        return $out;
+    }
+
+    /** Quick matches for the search box while the customer types (title first, then keywords). */
+    public function suggestProducts(string $query, int $limit = 6): array
+    {
+        $like  = '%' . $query . '%';
+        $start = $query . '%';
+        return $this->fetchAll(
+            'SELECT p.product_id, p.product_title, p.product_price, p.product_image, c.cat_name
+             FROM products p JOIN categories c ON c.cat_id = p.product_cat
+             WHERE ' . self::IN_STOCK . ' AND (p.product_title LIKE ? OR p.product_keywords LIKE ? OR c.cat_name LIKE ?)
+             ORDER BY (p.product_title LIKE ?) DESC, (p.product_title LIKE ?) DESC, p.product_title
+             LIMIT ?',
+            'sssssi', [$like, $like, $like, $start, $like, $limit]
+        );
+    }
+
     public function getProductById(int $id): ?array
     {
         return $this->fetchOne(self::PRODUCT_SELECT . ' WHERE p.product_id = ?', 'i', [$id]);
@@ -201,37 +262,32 @@ class ProductClass extends Database
 
     public function getFeaturedProducts(int $limit = 8): array
     {
-        return $this->fetchAll(self::PRODUCT_SELECT . ' WHERE p.product_stock > 0 ORDER BY RAND() LIMIT ?',
+        return $this->fetchAll(self::PRODUCT_SELECT . ' WHERE ' . self::IN_STOCK . ' ORDER BY RAND() LIMIT ?',
                                'i', [$limit]);
     }
 
     public function getLatestProducts(int $limit = 8): array
     {
-        return $this->fetchAll(self::PRODUCT_SELECT . ' ORDER BY p.created_at DESC, p.product_id DESC LIMIT ?',
+        return $this->fetchAll(self::PRODUCT_SELECT . ' WHERE ' . self::IN_STOCK . ' ORDER BY p.created_at DESC, p.product_id DESC LIMIT ?',
                                'i', [$limit]);
     }
 
     public function getProductsByCategory(int $catId): array
     {
-        return $this->fetchAll(self::PRODUCT_SELECT . ' WHERE p.product_cat = ? ORDER BY p.product_title', 'i', [$catId]);
-    }
-
-    public function getProductsByBrand(int $brandId): array
-    {
-        return $this->fetchAll(self::PRODUCT_SELECT . ' WHERE p.product_brand = ? ORDER BY p.product_title', 'i', [$brandId]);
+        return $this->fetchAll(self::PRODUCT_SELECT . ' WHERE p.product_cat = ? AND ' . self::IN_STOCK . ' ORDER BY p.product_title', 'i', [$catId]);
     }
 
     public function getProductsByMaterial(int $materialId): array
     {
-        return $this->fetchAll(self::PRODUCT_SELECT . ' WHERE p.product_material = ? ORDER BY p.product_title', 'i', [$materialId]);
+        return $this->fetchAll(self::PRODUCT_SELECT . ' WHERE p.product_material = ? AND ' . self::IN_STOCK . ' ORDER BY p.product_title', 'i', [$materialId]);
     }
 
     public function searchProducts(string $query): array
     {
         $like = '%' . $query . '%';
         return $this->fetchAll(
-            self::PRODUCT_SELECT . ' WHERE p.product_title LIKE ? OR p.product_keywords LIKE ?
-                                      OR c.cat_name LIKE ? OR m.material_name LIKE ?
+            self::PRODUCT_SELECT . ' WHERE ' . self::IN_STOCK . ' AND (p.product_title LIKE ? OR p.product_keywords LIKE ?
+                                      OR c.cat_name LIKE ? OR m.material_name LIKE ?)
                                     ORDER BY p.product_title',
             'ssss', [$like, $like, $like, $like]
         );
@@ -247,6 +303,7 @@ class ProductClass extends Database
                  WHERE o.order_status <> 'cancelled'
                  GROUP BY od.product_id
              ) s ON s.product_id = p.product_id
+             WHERE " . self::IN_STOCK . "
              ORDER BY s.units DESC LIMIT ?",
             'i', [$limit]
         );
@@ -258,29 +315,30 @@ class ProductClass extends Database
         return $this->fetchAll(
             'SELECT c.cat_id, c.cat_name, COUNT(p.product_id) AS product_count,
                     MAX(p.product_image) AS sample_image
-             FROM categories c LEFT JOIN products p ON p.product_cat = c.cat_id
+             FROM categories c LEFT JOIN products p ON p.product_cat = c.cat_id AND ' . self::IN_STOCK . '
              GROUP BY c.cat_id ORDER BY product_count DESC, c.cat_name ASC'
         );
     }
 
     public function getRelatedProducts(int $catId, int $excludeId, int $limit = 4): array
     {
-        return $this->fetchAll(self::PRODUCT_SELECT . ' WHERE p.product_cat = ? AND p.product_id <> ?
+        return $this->fetchAll(self::PRODUCT_SELECT . ' WHERE p.product_cat = ? AND p.product_id <> ? AND ' . self::IN_STOCK . '
                                ORDER BY RAND() LIMIT ?', 'iii', [$catId, $excludeId, $limit]);
     }
 
     /**
      * Catalogue with combined filters, sorting and pagination.
-     * $filters keys: cat, brand, material (ints), q (string), in_stock (bool)
+     * $filters keys: cat, material (ints), cats (int[]), q (string), price (PRICE_BANDS key),
+     *                min_price / max_price (floats), pack ('set' | 'single'). Out-of-stock items are never listed.
      * Returns ['rows' => [...], 'total' => int]
      */
     public function filterProducts(array $filters, string $sort, int $limit, int $offset): array
     {
-        $where = [];
+        $where = [self::IN_STOCK];
         $types = '';
         $params = [];
 
-        foreach (['cat' => 'p.product_cat', 'brand' => 'p.product_brand', 'material' => 'p.product_material'] as $key => $col) {
+        foreach (['cat' => 'p.product_cat', 'material' => 'p.product_material'] as $key => $col) {
             if (!empty($filters[$key])) {
                 $where[] = "$col = ?";
                 $types .= 'i';
@@ -301,11 +359,34 @@ class ProductClass extends Database
             $like = '%' . $filters['q'] . '%';
             array_push($params, $like, $like);
         }
-        if (!empty($filters['in_stock'])) {
-            $where[] = 'p.product_stock > 0';
+        if (!empty($filters['price']) && isset(self::PRICE_BANDS[$filters['price']])) {
+            [, $lo, $hi] = self::PRICE_BANDS[$filters['price']];
+            $where[] = 'p.product_price >= ?';
+            $types .= 'd';
+            $params[] = $lo;
+            if ($hi !== null) {
+                $where[] = 'p.product_price < ?';
+                $types .= 'd';
+                $params[] = $hi;
+            }
+        }
+        if (!empty($filters['min_price'])) {
+            $where[] = 'p.product_price >= ?';
+            $types .= 'd';
+            $params[] = (float) $filters['min_price'];
+        }
+        if (!empty($filters['max_price'])) {
+            $where[] = 'p.product_price <= ?';
+            $types .= 'd';
+            $params[] = (float) $filters['max_price'];
+        }
+        if (($filters['pack'] ?? '') === 'set') {
+            $where[] = self::SET_SQL;
+        } elseif (($filters['pack'] ?? '') === 'single') {
+            $where[] = 'NOT ' . self::SET_SQL;
         }
 
-        $whereSql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
+        $whereSql = ' WHERE ' . implode(' AND ', $where);
 
         $orderBy = [
             'newest'     => 'p.created_at DESC, p.product_id DESC',
@@ -317,7 +398,6 @@ class ProductClass extends Database
         $total = (int) $this->fetchValue(
             'SELECT COUNT(*) FROM products p
              JOIN categories c ON c.cat_id = p.product_cat
-             JOIN brands b ON b.brand_id = p.product_brand
              JOIN materials m ON m.material_id = p.product_material' . $whereSql,
             $types, $params
         );

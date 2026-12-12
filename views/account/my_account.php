@@ -37,17 +37,6 @@ require __DIR__ . '/../layout/header.php';
 </section>
 
 <div class="acc-layout">
-    <!-- Account menu -------------------------------------------------------->
-    <nav class="acc-nav" aria-label="Account">
-        <a class="on" href="#overview">Account overview</a>
-        <a href="#orders">My orders</a>
-        <a href="#profile">Profile details</a>
-        <a href="<?= e(url('views/account/change_pass.php')) ?>">Change password</a>
-        <?php if (is_admin()): ?><a href="<?= e(url('views/admin/dashboard.php')) ?>">Admin dashboard</a><?php endif; ?>
-        <a href="<?= e(url('logout.php')) ?>">Sign out</a>
-        <a class="acc-nav-danger" href="<?= e(url('views/account/delete_account.php')) ?>">Delete my account</a>
-    </nav>
-
     <div class="acc-main">
         <!-- Overview tiles -------------------------------------------------->
         <section class="acc-stats" id="overview">
@@ -118,6 +107,9 @@ require __DIR__ . '/../layout/header.php';
                 </dl>
                 <a class="btn btn-outline btn-block btn-square" href="<?= e(url('views/account/change_pass.php')) ?>">Change password</a>
                 <p class="acc-note">Your password is stored securely and can't be seen by anyone at Janet Green. Payments are handled by Paystack — we never store card or MoMo details.</p>
+                <div class="acc-danger">
+                    <a href="<?= e(url('views/account/delete_account.php')) ?>">Delete my account</a>
+                </div>
             </section>
         </div>
     </div>

@@ -1,9 +1,9 @@
 <?php
 /**
- * Shared add/edit/list screen for categories, brands and materials.
+ * Shared add/edit/list screen for categories and materials.
  * The including view sets $tx = [
- *   'key' => 'brand', 'label' => 'Brand', 'plural' => 'Brands',
- *   'id' => 'brand_id', 'name' => 'brand_name', 'rows' => [...], 'editing' => row|null
+ *   'key' => 'material', 'label' => 'Material', 'plural' => 'Materials',
+ *   'id' => 'material_id', 'name' => 'material_name', 'rows' => [...], 'editing' => row|null
  * ]
  */
 $editing = $tx['editing'];

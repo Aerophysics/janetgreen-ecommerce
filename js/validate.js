@@ -8,7 +8,7 @@
     var RX = {
         email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
         phone: /^[0-9+\-\s]{7,15}$/,
-        pass:  /^(?=.*\d)(?=.*[A-Za-z]).{8,}$/
+        pass:  /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,72}$/
     };
     var MAX_IMAGE_BYTES = 2 * 1024 * 1024;
     var IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
@@ -68,7 +68,7 @@
     guard('register-form', function () {
         var n = profileRules();
         if (!RX.email.test(val('customer_email'))) { showError('customer_email', 'Enter a valid email address.'); n++; }
-        if (!RX.pass.test($('customer_pass').value)) { showError('customer_pass', 'At least 8 characters with a letter and a number.'); n++; }
+        if (!RX.pass.test($('customer_pass').value)) { showError('customer_pass', 'At least 8 characters with an uppercase and lowercase letter, a number and a special character.'); n++; }
         if ($('customer_pass').value !== $('confirm_pass').value) { showError('confirm_pass', 'Passwords do not match.'); n++; }
         if (!$('consent').checked) { showError('consent', 'Please accept the terms to continue.'); n++; }
         return n;
@@ -88,7 +88,7 @@
         if (val('first_name').length < 1) { showError('first_name', 'Enter your first name.'); n++; }
         if (val('last_name').length < 1) { showError('last_name', 'Enter your last name.'); n++; }
         if (!RX.email.test(val('reg_email'))) { showError('reg_email', 'Enter a valid email address.'); n++; }
-        if (!RX.pass.test($('reg_pass').value)) { showError('reg_pass', 'At least 8 characters with a letter and a number.'); n++; }
+        if (!RX.pass.test($('reg_pass').value)) { showError('reg_pass', 'At least 8 characters with an uppercase and lowercase letter, a number and a special character.'); n++; }
         if (!RX.phone.test(val('customer_contact'))) { showError('customer_contact', 'Enter a valid phone number (7–15 digits).'); n++; }
         if (val('customer_city').length < 2) { showError('customer_city', 'Enter your city or town.'); n++; }
         if (!$('consent').checked) { showError('consent', 'Please accept the terms to continue.'); n++; }
@@ -102,7 +102,7 @@
     });
     guard('reset-form', function () {
         var n = 0;
-        if (!RX.pass.test($('customer_pass').value)) { showError('customer_pass', 'At least 8 characters with a letter and a number.'); n++; }
+        if (!RX.pass.test($('customer_pass').value)) { showError('customer_pass', 'At least 8 characters with an uppercase and lowercase letter, a number and a special character.'); n++; }
         if ($('customer_pass').value !== $('confirm_pass').value) { showError('confirm_pass', 'Passwords do not match.'); n++; }
         return n;
     });
@@ -114,7 +114,7 @@
     guard('password-form', function () {
         var n = 0;
         if (!$('current_pass').value) { showError('current_pass', 'Enter your current password.'); n++; }
-        if (!RX.pass.test($('customer_pass').value)) { showError('customer_pass', 'At least 8 characters with a letter and a number.'); n++; }
+        if (!RX.pass.test($('customer_pass').value)) { showError('customer_pass', 'At least 8 characters with an uppercase and lowercase letter, a number and a special character.'); n++; }
         if ($('customer_pass').value !== $('confirm_pass').value) { showError('confirm_pass', 'Passwords do not match.'); n++; }
         return n;
     });
@@ -141,14 +141,14 @@
         var price = parseFloat(val('product_price'));
         if (isNaN(price) || price <= 0) { showError('product_price', 'Enter a price greater than 0.'); n++; }
         if (!/^\d+$/.test(val('product_stock'))) { showError('product_stock', 'Whole number, 0 or more.'); n++; }
-        ['product_cat', 'product_material', 'product_brand'].forEach(function (id) {
+        ['product_cat', 'product_material'].forEach(function (id) {
             if (!val(id)) { showError(id, 'Required.'); n++; }
         });
         return n + checkImage('product_image');
     });
 
-    // ---- Admin: category / brand / material ---------------------------
-    ['category-form', 'brand-form', 'material-form'].forEach(function (id) {
+    // ---- Admin: category / material ---------------------------
+    ['category-form', 'material-form'].forEach(function (id) {
         guard(id, function (form) {
             var input = form.querySelector('[data-validate=name]');
             if (input && input.value.trim().length < 2) { showError(input.id, 'At least 2 characters.'); return 1; }

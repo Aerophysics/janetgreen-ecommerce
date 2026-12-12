@@ -28,7 +28,6 @@
                     <h4>Help centre</h4>
                     <ul>
                         <li><a href="<?= e(url('views/policies.php#delivery')) ?>">Delivery &amp; pickup</a></li>
-                        <li><a href="<?= e(url('views/policies.php#returns')) ?>">Returns &amp; refunds</a></li>
                         <li><a href="<?= e(url('views/policies.php#privacy')) ?>">Privacy policy</a></li>
                         <li><a href="<?= e(url('views/policies.php#terms')) ?>">Terms of sale</a></li>
                         <li><a href="<?= e(url('views/credits.php')) ?>">Photo credits</a></li>

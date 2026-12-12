@@ -18,7 +18,7 @@ require __DIR__ . '/../layout/header.php';
         <div class="field">
             <label for="customer_pass">New password</label>
             <input type="password" id="customer_pass" name="customer_pass" required minlength="8" maxlength="72" autocomplete="new-password">
-            <small class="hint">At least 8 characters, with at least one letter and one number.</small>
+            <small class="hint">At least 8 characters, with an uppercase and lowercase letter, a number and a special character (e.g. ! @ # $).</small>
             <small class="error-msg" id="customer_pass-error"></small>
         </div>
         <div class="field">

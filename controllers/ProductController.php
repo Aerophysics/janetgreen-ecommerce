@@ -1,6 +1,6 @@
 <?php
 /**
- * Controller: catalogue (products, categories, brands, materials).
+ * Controller: catalogue (products, categories, materials).
  * Views call these methods — never the Model directly.
  */
 class ProductController
@@ -10,31 +10,6 @@ class ProductController
     public function __construct()
     {
         $this->model = new ProductClass();
-    }
-
-    // ---- Brands ------------------------------------------------------
-    public function addBrand(string $name): array
-    {
-        return $this->model->addBrand($name)
-            ? ['success' => true]
-            : ['success' => false, 'error' => 'A brand with that name already exists.'];
-    }
-    public function getAllBrands(): array           { return $this->model->getAllBrands(); }
-    public function getBrandById(int $id): ?array   { return $this->model->getBrandById($id); }
-    public function updateBrand(int $id, string $name): array
-    {
-        if (!$this->model->getBrandById($id)) {
-            return ['success' => false, 'error' => 'Brand not found.'];
-        }
-        return $this->model->updateBrand($id, $name)
-            ? ['success' => true]
-            : ['success' => false, 'error' => 'A brand with that name already exists.'];
-    }
-    public function deleteBrand(int $id): array
-    {
-        return $this->model->deleteBrand($id)
-            ? ['success' => true]
-            : ['success' => false, 'error' => 'Cannot delete: products still use this brand.'];
     }
 
     // ---- Categories --------------------------------------------------
@@ -70,8 +45,18 @@ class ProductController
             : ['success' => false, 'error' => 'A material with that name already exists.'];
     }
     public function getMaterialsInCategories(array $catIds): array { return $this->model->taxCountsInCategories('materials', $catIds); }
-    public function getBrandsInCategories(array $catIds): array    { return $this->model->taxCountsInCategories('brands', $catIds); }
     public function getAllMaterials(): array          { return $this->model->getAllMaterials(); }
+    public function getShopCategories(): array        { return $this->model->getShopCategories(); }
+    public function getShopMaterials(): array         { return $this->model->getShopMaterials(); }
+    public function getShopFacetCounts(array $catIds, int $material = 0): array { return $this->model->shopFacetCounts($catIds, $material); }
+    public function getPriceBands(): array            { return ProductClass::PRICE_BANDS; }
+
+    /** Search-box suggestions; needs at least 2 characters. */
+    public function suggestProducts(string $q): array
+    {
+        $q = trim($q);
+        return mb_strlen($q) >= 2 ? $this->model->suggestProducts(mb_substr($q, 0, 100)) : [];
+    }
     public function getMaterialById(int $id): ?array  { return $this->model->getMaterialById($id); }
     public function updateMaterial(int $id, string $name): array
     {
@@ -91,20 +76,19 @@ class ProductController
 
     // ---- Products (admin) --------------------------------------------
 
-    /** Checks that the chosen category/brand/material exist. */
+    /** Checks that the chosen category/material exist. */
     private function validRefs(array $d): bool
     {
         return $this->model->getCategoryById($d['cat'])
-            && $this->model->getBrandById($d['brand'])
             && $this->model->getMaterialById($d['material']);
     }
 
     public function addProduct(array $d): array
     {
         if (!$this->validRefs($d)) {
-            return ['success' => false, 'error' => 'Please choose a valid category, brand and material.'];
+            return ['success' => false, 'error' => 'Please choose a valid category and material.'];
         }
-        $id = $this->model->addProduct($d['cat'], $d['brand'], $d['material'], $d['title'], $d['price'],
+        $id = $this->model->addProduct($d['cat'], $d['material'], $d['title'], $d['price'],
                                        $d['stock'], $d['desc'], $d['image'], $d['keywords']);
         return ['success' => true, 'product_id' => $id];
     }
@@ -115,9 +99,9 @@ class ProductController
             return ['success' => false, 'error' => 'Product not found.'];
         }
         if (!$this->validRefs($d)) {
-            return ['success' => false, 'error' => 'Please choose a valid category, brand and material.'];
+            return ['success' => false, 'error' => 'Please choose a valid category and material.'];
         }
-        $this->model->updateProduct($id, $d['cat'], $d['brand'], $d['material'], $d['title'], $d['price'],
+        $this->model->updateProduct($id, $d['cat'], $d['material'], $d['title'], $d['price'],
                                     $d['stock'], $d['desc'], $d['image'], $d['keywords']);
         return ['success' => true];
     }
@@ -153,7 +137,6 @@ class ProductController
     public function getFeaturedProducts(int $limit = 8): array    { return $this->model->getFeaturedProducts($limit); }
     public function getLatestProducts(int $limit = 8): array      { return $this->model->getLatestProducts($limit); }
     public function getProductsByCategory(int $id): array         { return $this->model->getProductsByCategory($id); }
-    public function getProductsByBrand(int $id): array            { return $this->model->getProductsByBrand($id); }
     public function getProductsByMaterial(int $id): array         { return $this->model->getProductsByMaterial($id); }
     public function searchProducts(string $q): array              { return $q === '' ? [] : $this->model->searchProducts($q); }
     public function getBestSellers(int $limit = 4): array          { return $this->model->getBestSellers($limit); }

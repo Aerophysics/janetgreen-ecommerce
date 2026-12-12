@@ -8,8 +8,8 @@ $current = (string) ($_POST['current_pass'] ?? '');
 $new     = (string) ($_POST['customer_pass'] ?? '');
 $confirm = (string) ($_POST['confirm_pass'] ?? '');
 
-if (!preg_match('/^(?=.*\d)(?=.*[A-Za-z]).{8,}$/', $new) || strlen($new) > 72) {
-    flash('error', 'New password must be 8–72 characters and contain at least one letter and one number.');
+if (!strong_password($new)) {
+    flash('error', 'New ' . lcfirst(PASSWORD_RULE));
     redirect('views/account/change_pass.php');
 }
 if ($new !== $confirm) {

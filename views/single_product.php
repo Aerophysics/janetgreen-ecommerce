@@ -30,7 +30,7 @@ if (count($related) < 4) {
 
 // Department for the breadcrumb (e.g. Kitchen & Dining)
 $dept = null;
-foreach (nav_groups($ctl->getAllCategories()) as $slug => $g) {
+foreach (nav_groups($ctl->getShopCategories()) as $slug => $g) {
     foreach ($g['cats'] as $gc) {
         if ((int) $gc['cat_id'] === (int) $product['product_cat']) { $dept = ['slug' => $slug, 'label' => $g['label']]; }
     }
@@ -65,7 +65,6 @@ require __DIR__ . '/layout/header.php';
 
         <dl class="pdp-attrs">
             <div><dt>Material:</dt><dd><a href="<?= e(url('views/all_products.php?material=' . (int) $product['product_material'])) ?>"><?= e($product['material_name']) ?></a></dd></div>
-            <div><dt>Brand:</dt><dd><a href="<?= e(url('views/all_products.php?brand=' . (int) $product['product_brand'])) ?>"><?= e($product['brand_name']) ?></a></dd></div>
         </dl>
 
         <p class="pdp-stock <?= $stock < 1 ? 'out' : ($stock <= 5 ? 'low' : 'in') ?>">
@@ -104,10 +103,6 @@ require __DIR__ . '/layout/header.php';
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>
                 <span><strong>Pay securely</strong> with Mobile Money or card</span>
             </li>
-            <li>
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/></svg>
-                <span><strong>7-day returns</strong> on damaged or wrong items</span>
-            </li>
         </ul>
 
         <div class="pdp-accordion">
@@ -120,15 +115,14 @@ require __DIR__ . '/layout/header.php';
                 <dl class="pdp-specs">
                     <dt>Category</dt><dd><a href="<?= e(url('views/all_products.php?cat=' . (int) $product['product_cat'])) ?>"><?= e($product['cat_name']) ?></a></dd>
                     <dt>Material</dt><dd><?= e($product['material_name']) ?></dd>
-                    <dt>Brand</dt><dd><?= e($product['brand_name']) ?></dd>
                     <dt>Product code</dt><dd>JG-<?= str_pad((string) (int) $product['product_id'], 4, '0', STR_PAD_LEFT) ?></dd>
                 </dl>
             </details>
             <details>
-                <summary>Delivery &amp; Returns</summary>
+                <summary>Delivery &amp; Pickup</summary>
                 <div>
                     <p>Collect for free from our shop in <?= e(STORE_ADDRESS) ?>, or have it delivered anywhere in Accra for <?= e(money(DELIVERY_FEE)) ?> (1–2 working days).</p>
-                    <p>Items that arrive damaged or aren't what you ordered can be returned within 7 days for a replacement or full refund. <a href="<?= e(url('views/policies.php#returns')) ?>">Full returns policy</a></p>
+                    <p>All sales are final, so please check your items at pickup or delivery. <a href="<?= e(url('views/policies.php#terms')) ?>">Terms of sale</a></p>
                 </div>
             </details>
         </div>

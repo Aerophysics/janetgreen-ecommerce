@@ -3,13 +3,11 @@ require_once __DIR__ . '/../core/core.php';
 
 $products = new ProductController();
 
-// ?cat=N / ?brand=N / ?material=N on the home page → filtered list (lab pattern)
+// ?cat=N / ?material=N on the home page → filtered list (lab pattern)
 $cat      = positive_int($_GET['cat'] ?? null);
-$brand    = positive_int($_GET['brand'] ?? null);
 $material = positive_int($_GET['material'] ?? null);
 $filtered = null;
 if ($cat)          { $filtered = $products->getProductsByCategory($cat); }
-elseif ($brand)    { $filtered = $products->getProductsByBrand($brand); }
 elseif ($material) { $filtered = $products->getProductsByMaterial($material); }
 
 if ($filtered === null) {
@@ -21,7 +19,7 @@ if ($filtered === null) {
         $bestSellers = $products->getFeaturedProducts(4); // before the first sale
     }
     $showcase      = $products->getCategoryShowcase();
-    $materials     = $products->getAllMaterials();
+    $materials     = $products->getShopMaterials();
     $productCount  = $products->countProducts();
 }
 
@@ -58,7 +56,7 @@ require __DIR__ . '/layout/header.php';
         <div class="stats">
             <div><strong><?= (int) $productCount ?>+</strong><span>Household products</span></div>
             <div><strong><?= count($materials) ?></strong><span>Materials to choose from</span></div>
-            <div><strong>7 days</strong><span>Easy returns</span></div>
+            <div><strong>1–2 days</strong><span>Delivery in Accra</span></div>
         </div>
         <p>From the kitchen to the laundry line, Janet Green brings durable plastic, stainless steel, ceramic and wooden essentials straight from the importer — at fair prices, with fast pickup or delivery across Accra.</p>
         <a class="btn" href="<?= e(url('views/all_products.php')) ?>">Explore the shop</a>
@@ -132,8 +130,8 @@ require __DIR__ . '/layout/header.php';
             <strong>Importer Prices</strong><span>Fair prices for homes and businesses.</span>
         </div>
         <div>
-            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="m9 12 2 2 4-4"/></svg>
-            <strong>7-Day Returns</strong><span>Damaged or wrong item? We'll make it right.</span>
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>
+            <strong>Bulk &amp; Event Orders</strong><span>Buying for a business or event? Ask about volume prices.</span>
         </div>
     </div>
 </section>

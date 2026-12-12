@@ -435,8 +435,8 @@ function validate_profile(array $in, bool $withEmailAndPassword): array
         if (!filter_var($d['email'], FILTER_VALIDATE_EMAIL) || strlen($d['email']) > 50) {
             $errors[] = 'Enter a valid email address (max 50 characters).';
         }
-        if (!preg_match('/^(?=.*\d)(?=.*[A-Za-z]).{8,}$/', $d['password']) || strlen($d['password']) > 72) {
-            $errors[] = 'Password must be 8–72 characters and contain at least one letter and one number.';
+        if (!strong_password($d['password'])) {
+            $errors[] = PASSWORD_RULE;
         }
         // Forms with a "Show password" button don't send a confirmation field.
         if (array_key_exists('confirm_pass', $in) && $d['password'] !== $confirm) {
@@ -444,4 +444,14 @@ function validate_profile(array $in, bool $withEmailAndPassword): array
         }
     }
     return [$d, $errors];
+}
+
+/** Password standard: 8–72 characters with upper and lower case letters, a number and a special character. */
+const PASSWORD_RULE = 'Password must be 8–72 characters and include an uppercase letter, a lowercase letter, a number and a special character (e.g. ! @ # $).';
+
+function strong_password(string $p): bool
+{
+    return strlen($p) >= 8 && strlen($p) <= 72
+        && preg_match('/[A-Z]/', $p) && preg_match('/[a-z]/', $p)
+        && preg_match('/\d/', $p) && preg_match('/[^A-Za-z0-9]/', $p);
 }

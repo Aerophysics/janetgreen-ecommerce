@@ -11,8 +11,8 @@ $cartTotal  = $cartCtl->getCartTotal(get_ip(), current_customer_id());
 $openBag    = !empty($_SESSION['open_minicart']);      // set right after "Add to cart"
 unset($_SESSION['open_minicart']);
 $navCtl     = new ProductController();
-$navCats    = $navCtl->getAllCategories();
-$navMats    = $navCtl->getAllMaterials();
+$navCats    = $navCtl->getShopCategories();
+$navMats    = $navCtl->getShopMaterials();
 $navGroups  = nav_groups($navCats);
 // Which department is open? (?group=… or a category that belongs to one)
 $curGroup   = $_GET['group'] ?? '';
@@ -45,7 +45,7 @@ $isHome     = !empty($isHome);
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= e(url('css/style.css') . '?v=' . filemtime(__DIR__ . '/../../css/style.css')) ?>">
 </head>
-<body class="<?= $isHome ? 'is-home' : '' ?>">
+<body class="<?= $isHome ? 'is-home' : '' ?>" data-suggest-url="<?= e(url('actions/search_suggest_action.php')) ?>">
 
 <header class="site-header">
     <div class="container header-inner">
@@ -68,7 +68,6 @@ $isHome     = !empty($isHome);
                         </ul>
                     </li>
                 <?php endforeach; ?>
-                <li><a href="<?= e(url('views/best_sellers.php')) ?>"<?= $navActive('best_sellers') ?>>Best Sellers</a></li>
                 <li class="has-drop">
                     <a href="<?= e(url('views/all_products.php')) ?>"<?= ($isActive('all_products') && $curGroup === '') ? ' class="active"' : '' ?>>Shop All</a>
                     <div class="drop drop-mega">
@@ -114,7 +113,6 @@ $isHome     = !empty($isHome);
                     <?php if (is_logged_in()): ?>
                         <p class="pop-hello">Hello, <strong><?= e(explode(' ', $_SESSION['customer_name'])[0]) ?></strong></p>
                         <a role="menuitem" href="<?= e(url('views/account/my_account.php')) ?>">My account</a>
-                        <a role="menuitem" href="<?= e(url('views/account/my_account.php#orders')) ?>">My orders</a>
                         <a role="menuitem" href="<?= e(url('views/account/edit_account.php')) ?>">Edit profile</a>
                         <a role="menuitem" href="<?= e(url('views/account/change_pass.php')) ?>">Change password</a>
                         <?php if (is_admin()): ?><a role="menuitem" href="<?= e(url('views/admin/dashboard.php')) ?>">Admin dashboard</a><?php endif; ?>
@@ -184,7 +182,6 @@ $isHome     = !empty($isHome);
             <a href="<?= e(url('views/admin/products.php')) ?>"<?= $navActive('products.php') ?>>Products</a>
             <a href="<?= e(url('views/admin/product.php')) ?>"<?= $navActive('/product.php') ?>>+ Add Product</a>
             <a href="<?= e(url('views/admin/category.php')) ?>"<?= $navActive('category.php') ?>>Categories</a>
-            <a href="<?= e(url('views/admin/brand.php')) ?>"<?= $navActive('brand.php') ?>>Brands</a>
             <a href="<?= e(url('views/admin/material.php')) ?>"<?= $navActive('material.php') ?>>Materials</a>
             <a href="<?= e(url('views/admin/orders.php')) ?>"<?= $navActive('order') ?>>Orders</a>
             <a href="<?= e(url('views/admin/customers.php')) ?>"<?= $navActive('customers.php') ?>>Customers</a>

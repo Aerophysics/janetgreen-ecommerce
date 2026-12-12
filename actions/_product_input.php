@@ -8,7 +8,6 @@ function read_product_input(array $in): array
     $d = [
         'title'    => clean($in['product_title'] ?? ''),
         'cat'      => positive_int($in['product_cat'] ?? null),
-        'brand'    => positive_int($in['product_brand'] ?? null),
         'material' => positive_int($in['product_material'] ?? null),
         'price'    => filter_var($in['product_price'] ?? '', FILTER_VALIDATE_FLOAT),
         'stock'    => filter_var($in['product_stock'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]),
@@ -17,7 +16,7 @@ function read_product_input(array $in): array
     ];
     $errors = [];
     if (mb_strlen($d['title']) < 2 || mb_strlen($d['title']) > 200) $errors[] = 'Title must be 2–200 characters.';
-    if (!$d['cat'] || !$d['brand'] || !$d['material'])             $errors[] = 'Choose a category, brand and material.';
+    if (!$d['cat'] || !$d['material'])             $errors[] = 'Choose a category and material.';
     if ($d['price'] === false || $d['price'] <= 0 || $d['price'] > 1000000) $errors[] = 'Enter a valid price.';
     if ($d['stock'] === false)                                      $errors[] = 'Stock must be a whole number (0 or more).';
     if (mb_strlen($d['desc']) > 5000)                               $errors[] = 'Description is too long.';

@@ -134,7 +134,7 @@
   <p>The business has an opportunity to improve how customers discover, explore and purchase its products through digital technology. Without a dedicated e-commerce platform, customers rely on visiting the shop or making direct enquiries by phone or WhatsApp to find out what is available, compare prices and place orders. This limits convenience, restricts the business's reach to people near its location, and makes product information hard to access outside opening hours.</p>
 
   <h2>2.3 Proposed solution</h2>
-  <p>A responsive, web-based e-commerce platform where customers can browse the full range of household products with images, descriptions and prices; filter by category, material and brand; search; add products to a cart; and place and pay for orders online using <strong>Mobile Money or card through Paystack</strong>. An administrative dashboard lets the business manage its catalogue and categories, update prices and stock, manage orders and monitor sales.</p>
+  <p>A responsive, web-based e-commerce platform where customers can browse the full range of household products with images, descriptions and prices; filter by category and material; search; add products to a cart; and place and pay for orders online using <strong>Mobile Money or card through Paystack</strong>. An administrative dashboard lets the business manage its catalogue and categories, update prices and stock, manage orders and monitor sales.</p>
 
   <h2>2.4 Customer value proposition</h2>
   <p>"<em>Everyday essentials for every Ghanaian home — browse, order and pay in minutes, at importer prices.</em>"</p>
@@ -145,7 +145,7 @@
     <tr><td>Busy professionals and students</td><td>Avoid travelling to crowded markets; compare plastic, metal and ceramic options side by side.</td></tr>
     <tr><td>Customers outside the immediate area</td><td>Discover the shop online and arrange delivery instead of travelling to it.</td></tr>
   </table>
-  <p><strong>Key benefits:</strong> convenience (24/7 ordering); transparency (clear prices, stock levels, materials and product photos); trust (secure Paystack payments, order confirmation, invoices, a clear returns policy); choice (several materials and price points in each category); and affordability (direct importer pricing without a middleman markup).</p>
+  <p><strong>Key benefits:</strong> convenience (24/7 ordering); transparency (clear prices, stock levels, materials and product photos); trust (secure Paystack payments, order confirmation, invoices, clear published terms of sale); choice (several materials and price points in each category); and affordability (direct importer pricing without a middleman markup).</p>
 
   <h2>2.5 Revenue model</h2>
   <p>The platform uses a <strong>sales revenue model</strong>: the business earns money mainly from the margin between import or purchase cost and selling price on every product sold online.</p>
@@ -232,7 +232,7 @@
     <tr><td>Owner / Managing Director</td><td><span class="fill">[Owner's name]</span></td><td>Overall direction, supplier relationships and imports, pricing, finance, final approval of the website's functions.</td></tr>
     <tr><td>Operations &amp; Store Manager</td><td><span class="fill">[Name or "Owner"]</span></td><td>Daily shop operations, pickup orders, staff supervision.</td></tr>
     <tr><td>Procurement &amp; Inventory</td><td><span class="fill">[Name]</span></td><td>Restocking, recording stock in the admin panel, acting on low-stock alerts.</td></tr>
-    <tr><td>Sales &amp; Customer Service</td><td><span class="fill">[Name]</span></td><td>Customer enquiries, order confirmation calls, returns and refunds.</td></tr>
+    <tr><td>Sales &amp; Customer Service</td><td><span class="fill">[Name]</span></td><td>Customer enquiries, order confirmation calls and complaints.</td></tr>
     <tr><td>E-commerce Administrator</td><td><span class="fill">[Name]</span></td><td>Adding products and photos, updating prices, managing orders, social media marketing.</td></tr>
     <tr><td>Web Developer (project)</td><td><span class="fill">[Your name]</span></td><td>Design, development, hosting and maintenance of the platform.</td></tr>
   </table>
@@ -246,17 +246,17 @@
   <table>
     <tr><th style="width:5%">#</th><th style="width:30%">Module</th><th>Agreed functionality</th></tr>
     <tr><td>1</td><td>Customer accounts</td><td>Register, log in and out, reset a forgotten password by e-mail, view and edit profile and photo, change password, delete account.</td></tr>
-    <tr><td>2</td><td>Product catalogue</td><td>Home page with featured products and categories; three menu departments (Kitchen &amp; Dining, Cleaning &amp; Bath, Laundry &amp; Storage); browse all products; filter by category, material and brand, with the filter sidebar showing only the options relevant to the current department; sort; pagination; product detail page with stock status.</td></tr>
-    <tr><td>3</td><td>Search</td><td>Keyword search across product names, keywords, categories and materials.</td></tr>
-    <tr><td>4</td><td>Shopping cart</td><td>Add to cart (guests and logged-in customers), update quantities, remove items, cart total in the header, stock limits enforced.</td></tr>
+    <tr><td>2</td><td>Product catalogue</td><td>Home page with featured products and categories; three menu departments (Kitchen &amp; Dining, Cleaning &amp; Bath, Laundry &amp; Storage); browse all products; filter by category, material, price (preset bands or your own minimum and maximum) and item type (sets and multipacks or single items), with the filter sidebar showing only the options relevant to the current department; sort; pagination; product detail page with stock status. Out-of-stock products are hidden from all shop listings, so customers only see what they can buy.</td></tr>
+    <tr><td>3</td><td>Search</td><td>Keyword search across product names, keywords, categories and materials. While the customer types, a drop-down suggests matching products with a photo, category and price (from the second letter).</td></tr>
+    <tr><td>4</td><td>Shopping cart</td><td>Add to cart (guests and logged-in customers), update quantities (saved automatically), remove items with a "Remove this item?" confirmation (also shown when a quantity is lowered to 0), cart total in the header, stock limits enforced.</td></tr>
     <tr><td>5</td><td>Checkout</td><td>Pickup (free) or delivery within Accra (flat fee); recipient name, phone and address.</td></tr>
     <tr><td>6</td><td>Payments</td><td>Online payment through Paystack using <strong>Mobile Money</strong> and <strong>debit/credit card</strong> in GHS, verified on the server before an order is recorded.</td></tr>
     <tr><td>7</td><td>Orders and invoices</td><td>Order confirmation page, printable invoice, order history and status tracking for customers; optional e-mail confirmation.</td></tr>
-    <tr><td>8</td><td>Admin — catalogue</td><td>Add, edit and delete products with images, prices, stock, descriptions and keywords; manage categories, brands and materials.</td></tr>
+    <tr><td>8</td><td>Admin — catalogue</td><td>Add, edit and delete products with images, prices, stock, descriptions and keywords; manage categories and materials.</td></tr>
     <tr><td>9</td><td>Admin — orders</td><td>View all orders, filter by status, update status (paid → processing → out for delivery / ready for pickup → delivered, or cancelled), print invoices.</td></tr>
     <tr><td>10</td><td>Admin — dashboard</td><td>Total and daily sales, order counts, customers, products, low-stock alerts, monthly sales chart, top-selling products.</td></tr>
     <tr><td>11</td><td>Admin — users</td><td>View customers; grant or remove admin rights.</td></tr>
-    <tr><td>12</td><td>Policies and security</td><td>Delivery, returns, privacy and terms page; secure handling of passwords and payments; responsive design for mobile phones.</td></tr>
+    <tr><td>12</td><td>Policies and security</td><td>Delivery, privacy and terms page; secure handling of passwords and payments; responsive design for mobile phones.</td></tr>
   </table>
 
   <div style="break-inside: avoid">
@@ -307,7 +307,7 @@
       <g><rect class="st" x="425" y="70" width="120" height="70" rx="10"/><text class="sn" x="485" y="96">4. Testing</text><text class="sd" x="485" y="115">unit, system and</text><text class="sd" x="485" y="127">acceptance testing</text><text class="sd" x="485" y="137">(Section 6)</text></g>
       <path class="sl" d="M545 105 H565"/>
       <g><rect class="st" x="565" y="70" width="130" height="70" rx="10"/><text class="sn" x="630" y="96">5. Implementation</text><text class="sn" x="630" y="110">&amp; service delivery</text><text class="sd" x="630" y="127">live server, HTTPS,</text><text class="sd" x="630" y="137">maintenance</text></g>
-      <text class="sd" x="350" y="175">Built iteratively: database → core → registration → login → brands/categories → products → display &amp; search → cart → payment</text>
+      <text class="sd" x="350" y="175">Built iteratively: database → core → registration → login → categories → products → display &amp; search → cart → payment</text>
       <text class="sd" x="350" y="190">each feature passed through design, build and test before the next one started.</text>
     </svg>
     <figcaption>Figure 2 — Web site SDLC (after Laudon &amp; Traver, Figure 4.5) as applied to this project</figcaption>
@@ -325,12 +325,12 @@
   <p>Systems analysis starts from the <strong>business objectives</strong> (the capabilities the site must have), works out the <strong>system functionality</strong> needed to achieve each objective, and the <strong>information requirements</strong>: the information elements the system must produce. Table 3.1 applies the textbook's analysis (Table 4.2) to Janet Green.</p>
   <table>
     <tr><th style="width:24%">Business objective</th><th style="width:30%">System functionality</th><th>Information requirements</th></tr>
-    <tr><td>Display goods</td><td>Digital catalogue: home page, shop page, New Arrivals, category / material / brand filters, search</td><td>Dynamic text and photo catalogue grouped by category, material and brand; newest and best-selling items</td></tr>
-    <tr><td>Provide product information</td><td>Product database and product detail pages</td><td>Title, description, price (GHS), material, brand, keywords, stock level, product photos</td></tr>
+    <tr><td>Display goods</td><td>Digital catalogue: home page, shop page, New Arrivals, category and material filters, search</td><td>Dynamic text and photo catalogue grouped by category and material; newest and best-selling items</td></tr>
+    <tr><td>Provide product information</td><td>Product database and product detail pages</td><td>Title, description, price (GHS), category, material, keywords, stock level, product photos</td></tr>
     <tr><td>Personalise the experience</td><td>Customer accounts: profile, saved delivery details, order history, merged guest cart</td><td>Customer profile, cart contents per customer or visitor, past orders and their status</td></tr>
     <tr><td>Execute a transaction</td><td>Shopping cart, checkout and Paystack payment system</td><td>Secure payment processing with multiple payment options (Mobile Money and card); verified amount, reference and channel; invoice</td></tr>
     <tr><td>Accumulate customer information</td><td>Customer database with online registration</td><td>Name, email, phone, city, address for every customer; consent to terms and privacy policy</td></tr>
-    <tr><td>Provide after-sale customer support</td><td>Sales (orders) database, order status tracking, printable invoices, published returns policy</td><td>Customer ID, products, quantities, unit prices, date, payment, delivery method and order status</td></tr>
+    <tr><td>Provide after-sale customer support</td><td>Sales (orders) database, order status tracking, printable invoices, published terms of sale</td><td>Customer ID, products, quantities, unit prices, date, payment, delivery method and order status</td></tr>
     <tr><td>Coordinate marketing</td><td>Featured products, New Arrivals, best-seller lists; social media and WhatsApp campaigns link to the site (Section 2.9)</td><td>Newest products, best-selling products by units sold</td></tr>
     <tr><td>Understand marketing effectiveness</td><td>Admin dashboard and sales reporting</td><td>Total and daily revenue, number of orders, registered customers, top-selling products, six-month sales trend</td></tr>
     <tr><td>Manage inventory and suppliers</td><td>Inventory management: stock levels, quick restock, low-stock alerts; stock reduced automatically on each paid order</td><td>Product stock levels, low-stock list, quantities sold per product</td></tr>
@@ -346,7 +346,7 @@
         <li>Customers manage a cart and check out.</li>
         <li>Customers pay with Mobile Money or card.</li>
         <li>Customers view invoices and order status.</li>
-        <li>Admins manage products, categories, brands and materials.</li>
+        <li>Admins manage products, categories and materials.</li>
         <li>Admins manage stock, orders and user roles.</li>
         <li>Admins view sales reports.</li>
       </ul>
@@ -369,7 +369,7 @@
     <tr><th style="width:18%">Actor</th><th>Use cases</th></tr>
     <tr><td>Guest</td><td>Browse catalogue, filter, search, view product, add to cart, register, log in.</td></tr>
     <tr><td>Customer (user_role = 2)</td><td>All guest actions, plus checkout, pay (MoMo/card), view invoices and order history, edit profile, change password, delete account.</td></tr>
-    <tr><td>Administrator (user_role = 1)</td><td>All customer actions, plus dashboard, CRUD for products, categories, brands and materials, stock updates, order status updates, promote or demote admins.</td></tr>
+    <tr><td>Administrator (user_role = 1)</td><td>All customer actions, plus dashboard, CRUD for products, categories and materials, stock updates, order status updates, promote or demote admins.</td></tr>
     <tr><td>Paystack (external system)</td><td>Collects payment and confirms transaction status through its Verify API.</td></tr>
   </table>
 
@@ -394,7 +394,7 @@
       <rect class="bx" x="365" y="230" width="160" height="50" rx="6"/><text class="t" x="445" y="251">Models (classes/*.php)</text><text class="s" x="445" y="267">all SQL, prepared statements</text>
       <rect class="bx" x="365" y="40" width="160" height="50" rx="6"/><text class="t" x="445" y="61">Core (core/*.php)</text><text class="s" x="445" y="77">session, CSRF, auth, DB class</text>
       <!-- data -->
-      <rect class="bx" x="570" y="215" width="110" height="80" rx="8"/><text class="t" x="625" y="243">MySQL /</text><text class="t" x="625" y="258">MariaDB</text><text class="s" x="625" y="276">janetgreen (12 tables)</text>
+      <rect class="bx" x="570" y="215" width="110" height="80" rx="8"/><text class="t" x="625" y="243">MySQL /</text><text class="t" x="625" y="258">MariaDB</text><text class="s" x="625" y="276">janetgreen (11 tables)</text>
       <rect class="bx" x="570" y="70" width="110" height="80" rx="8"/><text class="t" x="625" y="98">Paystack</text><text class="s" x="625" y="114">Inline JS (popup)</text><text class="s" x="625" y="128">Verify API (HTTPS)</text><text class="s" x="625" y="140">MoMo · Card</text>
       <!-- arrows -->
       <path class="ln" d="M140 140 C160 110 165 75 185 70"/><text class="lbl" x="143" y="98">GET page</text>
@@ -424,11 +424,11 @@
   <table>
     <tr><th style="width:20%">Module</th><th style="width:30%">Main files</th><th>Description</th></tr>
     <tr><td>Authentication &amp; accounts</td><td>CustomerClass, CustomerController, register / login / forgot_password / reset_password / update_account / change_pass / delete_account actions</td><td>Registration with validation, bcrypt hashing, login with brute-force lockout, e-mailed one-time password-reset links, session management, profile management.</td></tr>
-    <tr><td>Catalogue</td><td>ProductClass, ProductController, home, all_products, new_arrivals, best_sellers, single_product, search_results, sidebar</td><td>Product listing, menu departments (Kitchen &amp; Dining, Cleaning &amp; Bath, Laundry &amp; Storage), a context-aware filter sidebar (only the categories, materials and brands found in the current department), combined filters (category + material + brand), sorting, pagination, search, new arrivals, best sellers, related products.</td></tr>
-    <tr><td>Cart</td><td>CartClass, CartController, add_to_cart / remove_from_cart / update_qty actions, cart view</td><td>Guest cart by IP, merged on login; quantity updates capped at available stock.</td></tr>
+    <tr><td>Catalogue</td><td>ProductClass, ProductController, home, all_products, new_arrivals, best_sellers, single_product, search_results, sidebar</td><td>Product listing, menu departments (Kitchen &amp; Dining, Cleaning &amp; Bath, Laundry &amp; Storage), a context-aware filter sidebar (only the categories and materials found in the current department), combined filters (category + material + price + item type), out-of-stock items hidden, sorting, pagination, search with live suggestions, new arrivals, best sellers, related products.</td></tr>
+    <tr><td>Cart</td><td>CartClass, CartController, add_to_cart / remove_from_cart / update_qty actions, cart view</td><td>Guest cart by IP, merged on login; quantity updates capped at available stock; confirmation before an item is removed.</td></tr>
     <tr><td>Checkout &amp; payment</td><td>checkout_action, payment view, process_payment_action, paystack_webhook, OrderController</td><td>Delivery options, server-generated reference saved as a pending payment, Paystack popup (MoMo or card), server-side verification, webhook backup, order transaction.</td></tr>
     <tr><td>Orders</td><td>OrderClass, invoice partial, account/order, admin/orders, admin/order</td><td>Invoices, order history, status workflow.</td></tr>
-    <tr><td>Administration</td><td>views/admin/*, product / category / brand / material actions, update_stock, update_role</td><td>Dashboard and reports, catalogue CRUD with image upload, stock control, user roles.</td></tr>
+    <tr><td>Administration</td><td>views/admin/*, product / category / material actions, update_stock, update_role</td><td>Dashboard and reports, catalogue CRUD with image upload, stock control, user roles.</td></tr>
   </table>
 
   <h2>3.6 Database design</h2>
@@ -451,12 +451,11 @@
       <g transform="translate(210,200)"><rect class="r" width="160" height="70"/><rect class="h" width="160" height="18"/><text class="ht" x="6" y="13">orderdetails</text>
         <text class="fk" x="6" y="31">FK order_id → orders</text><text class="fk" x="6" y="44">FK product_id → products</text><text class="f" x="6" y="56">qty</text><text class="f" x="6" y="67">unit_price (price at sale)</text></g>
       <!-- products -->
-      <g transform="translate(420,170)"><rect class="r" width="150" height="130"/><rect class="h" width="150" height="18"/><text class="ht" x="6" y="13">products</text>
-        <text class="pk" x="6" y="31">PK product_id</text><text class="fk" x="6" y="44">FK product_cat</text><text class="fk" x="6" y="56">FK product_brand</text><text class="fk" x="6" y="68">FK product_material</text><text class="f" x="6" y="80">product_title, _price</text><text class="f" x="6" y="92">product_stock</text><text class="f" x="6" y="104">product_desc, _image</text><text class="f" x="6" y="116">product_keywords</text><text class="f" x="6" y="127">created_at</text></g>
+      <g transform="translate(420,170)"><rect class="r" width="150" height="118"/><rect class="h" width="150" height="18"/><text class="ht" x="6" y="13">products</text>
+        <text class="pk" x="6" y="31">PK product_id</text><text class="fk" x="6" y="44">FK product_cat</text><text class="fk" x="6" y="56">FK product_material</text><text class="f" x="6" y="68">product_title, _price</text><text class="f" x="6" y="80">product_stock</text><text class="f" x="6" y="92">product_desc, _image</text><text class="f" x="6" y="104">product_keywords</text><text class="f" x="6" y="115">created_at</text></g>
       <!-- taxonomies -->
-      <g transform="translate(610,150)"><rect class="r" width="85" height="44"/><rect class="h" width="85" height="18"/><text class="ht" x="5" y="13">categories</text><text class="pk" x="5" y="31">PK cat_id</text><text class="f" x="5" y="41">cat_name</text></g>
-      <g transform="translate(610,215)"><rect class="r" width="85" height="44"/><rect class="h" width="85" height="18"/><text class="ht" x="5" y="13">brands</text><text class="pk" x="5" y="31">PK brand_id</text><text class="f" x="5" y="41">brand_name</text></g>
-      <g transform="translate(610,280)"><rect class="r" width="85" height="44"/><rect class="h" width="85" height="18"/><text class="ht" x="5" y="13">materials</text><text class="pk" x="5" y="31">PK material_id</text><text class="f" x="5" y="41">material_name</text></g>
+      <g transform="translate(610,170)"><rect class="r" width="85" height="44"/><rect class="h" width="85" height="18"/><text class="ht" x="5" y="13">categories</text><text class="pk" x="5" y="31">PK cat_id</text><text class="f" x="5" y="41">cat_name</text></g>
+      <g transform="translate(610,240)"><rect class="r" width="85" height="44"/><rect class="h" width="85" height="18"/><text class="ht" x="5" y="13">materials</text><text class="pk" x="5" y="31">PK material_id</text><text class="f" x="5" y="41">material_name</text></g>
       <g transform="translate(10,310)"><rect class="r" width="150" height="56"/><rect class="h" width="150" height="18"/><text class="ht" x="6" y="13">login_attempts</text><text class="pk" x="6" y="31">PK id</text><text class="f" x="6" y="43">ip_add, email</text><text class="f" x="6" y="54">attempted_at</text></g>
       <!-- relationships (1 — many) -->
       <path class="rel" d="M85 140 V200"/><text class="f" x="90" y="152">1</text><text class="f" x="90" y="196">∞</text>
@@ -465,11 +464,11 @@
       <path class="rel" d="M290 140 V200"/><text class="f" x="295" y="152">1</text><text class="f" x="295" y="196">∞</text>
       <path class="rel" d="M370 235 H420"/><text class="f" x="400" y="231">1</text><text class="f" x="374" y="231">∞</text>
       <path class="rel" d="M160 270 H190 V292 H420"/><text class="f" x="164" y="266">∞</text><text class="f" x="408" y="288">1</text>
-      <path class="rel" d="M570 205 H610 M570 237 H610 M570 290 C590 295 595 300 610 300"/>
+      <path class="rel" d="M570 192 H610 M570 262 H610"/>
     </svg>
     <figcaption>Figure 4 — Entity–relationship diagram (database <code>janetgreen</code>)</figcaption>
   </figure>
-  <p><strong>Design decisions:</strong> <code>orderdetails.unit_price</code> stores the price at the time of sale, so later price changes don't alter old invoices. <code>orders.customer_id</code> is set to NULL when a customer deletes their account, so sales records survive. <code>payment.reference</code> is UNIQUE, so the same payment can't be recorded twice. Categories, brands and materials can't be deleted while products still use them (foreign keys).</p>
+  <p><strong>Design decisions:</strong> <code>orderdetails.unit_price</code> stores the price at the time of sale, so later price changes don't alter old invoices. <code>orders.customer_id</code> is set to NULL when a customer deletes their account, so sales records survive. <code>payment.reference</code> is UNIQUE, so the same payment can't be recorded twice. Categories and materials can't be deleted while products still use them (foreign keys).</p>
   <p>Two supporting tables are not drawn in the diagram: <code>password_resets</code> (customer_id → customer, SHA-256 hash of each one-time reset token, expiry time, used time) and <code>pending_payments</code> (payment reference, customer_id → customer, expected amount, delivery details, status, order_id). The second one lets the Paystack webhook finish an order without the customer's browser session.</p>
 
   <h2>3.7 Physical design — hardware, software and hosting</h2>
@@ -488,7 +487,7 @@
   <ul>
     <li><strong>Built in-house:</strong> the whole application is custom code in PHP 8, MySQL, HTML, CSS and JavaScript, built without a framework or a ready-made e-commerce package. This keeps full control over security and the MVC structure required by the course.</li>
     <li><strong>Outsourced:</strong> payment processing to <strong>Paystack</strong> (PCI-DSS certified, supports Mobile Money and cards in GHS), and web hosting to <span class="fill">[hosting provider / university CS server]</span>, which supplies the server, uptime and backups.</li>
-    <li><strong>Iterative build:</strong> features were built in the same order as the lab tasks (database → core → registration → login → brands → categories → products → display/search → cart → payment). Each was tested before the next began.</li>
+    <li><strong>Iterative build:</strong> features were built in the same order as the lab tasks (database → core → registration → login → categories → products → display/search → cart → payment). Each was tested before the next began.</li>
   </ul>
   <p>Implementation details (tools, flowcharts, code and APIs) are in Section 4.</p>
 
@@ -509,7 +508,7 @@
     <tr><td>Continuous availability (99%+)</td><td>Hosted on a managed server with uptime monitoring; lightweight PHP pages with no heavy dependencies.</td></tr>
     <tr><td>Design for scalability</td><td>Three-tier MVC design: the database, application and presentation layers can be scaled or moved separately; indexed database tables.</td></tr>
     <tr><td>Build in management for end-to-end delivery</td><td>Admin dashboard covers the full order life-cycle: stock → order → payment → status (processing, out for delivery / ready for pickup, delivered).</td></tr>
-    <tr><td>Plan for growth</td><td>Categories, brands and materials are data, not code, so the catalogue grows without changes; pagination on product listings; admins can be added from the panel.</td></tr>
+    <tr><td>Plan for growth</td><td>Categories and materials are data, not code, so the catalogue grows without changes; pagination on product listings; admins can be added from the panel.</td></tr>
     <tr><td>Design pages for high-speed performance</td><td>Optimised and resized product photos, responsive images for the 4K banner, one shared database connection per request, browser caching of CSS/JS.</td></tr>
     <tr><td>Understand and optimise workload on the system</td><td>Dashboard reports (sales trend, top products, low stock) show demand; error log in <code>error/error.log</code> records problems for fixing.</td></tr>
   </table>
@@ -543,14 +542,14 @@
 ├── actions/      register, login, forgot_password, reset_password, add_to_cart,
 │                 update_qty, remove_from_cart, checkout, process_payment,
 │                 paystack_webhook, update_order_status,
-│                 add/update/delete_{product, category, brand, material}, ...
+│                 add/update/delete_{product, category, material}, ...
 ├── views/        home, all_products, new_arrivals, best_sellers, single_product, search_results, cart,
 │   │             login, register, forgot_password, reset_password,
 │   │             checkout, payment, payment_success, payment_failed, policies
 │   ├── layout/   header, footer, sidebar
 │   ├── partials/ product_card, invoice, profile_fields, auth_panel, photo_credits
 │   ├── account/  my_account, order, edit_account, change_pass, delete_account
-│   └── admin/    dashboard, products, product, category, brand, material,
+│   └── admin/    dashboard, products, product, category, material,
 │                 orders, order, customers
 ├── css/  js/  images/  error/
 ├── database/janetgreen.sql, migration_*.sql (updates for an existing database), seed_demo.php
@@ -694,7 +693,7 @@ $result = $orders->completePayment($event['data']['reference'], 'webhook');</pre
     <tr><td>SQL injection</td><td>Prepared statements for every query; table and column names come only from whitelists.</td></tr>
     <tr><td>Cross-site scripting (XSS)</td><td>All output escaped with <code>htmlspecialchars</code> (the <code>e()</code> helper); input trimmed and stripped of tags.</td></tr>
     <tr><td>Cross-site request forgery (CSRF)</td><td>Random per-session token on every POST form, checked with <code>hash_equals</code>; Add to Cart uses POST, not a GET link.</td></tr>
-    <tr><td>Password theft</td><td>bcrypt hashing; minimum 8 characters with a number; current password required to change it or delete the account.</td></tr>
+    <tr><td>Password theft</td><td>bcrypt hashing; 8–72 characters with upper and lower case letters, a number and a special character; current password required to change it or delete the account.</td></tr>
     <tr><td>Password reset abuse</td><td>One-time tokens stored only as SHA-256 hashes, 30-minute expiry, single use, 3 requests per 15 minutes, same message for registered and unregistered emails, links built from <code>APP_URL</code>.</td></tr>
     <tr><td>Fake payment notifications</td><td>Webhook requests must carry a valid HMAC-SHA512 signature made with the secret key; the payment is then re-verified with Paystack's API.</td></tr>
     <tr><td>Brute-force login</td><td>Five failed attempts per IP and e-mail cause a 15-minute lockout (<code>login_attempts</code> table).</td></tr>
@@ -716,7 +715,7 @@ $result = $orders->completePayment($event['data']['reference'], 'webhook');</pre
   <h2>5.3 Ethical issues</h2>
   <ul>
     <li><strong>Privacy and data protection:</strong> only the data needed to fulfil orders is collected. Customers can edit or permanently delete their account (the right to erasure), and past orders are kept anonymously for accounting, in line with Ghana's Data Protection Act, 2012 (Act 843). There are no tracking or advertising cookies.</li>
-    <li><strong>Honest information:</strong> real stock levels, clear prices including the delivery fee before payment, and a published returns and refunds policy, in line with the Electronic Transactions Act, 2008 (Act 772).</li>
+    <li><strong>Honest information:</strong> real stock levels, clear prices including the delivery fee before payment, and published terms of sale that state clearly that all sales are final (no returns or exchanges), in line with the Electronic Transactions Act, 2008 (Act 772).</li>
     <li><strong>Informed consent:</strong> customers must accept the terms and privacy policy when registering.</li>
     <li><strong>Security as an ethical duty:</strong> protecting customer accounts and payments (Section 5.1), in line with the Cybersecurity Act, 2020 (Act 1038).</li>
   </ul>
@@ -744,7 +743,7 @@ $result = $orders->completePayment($event['data']['reference'], 'webhook');</pre
   <p>The application was tested on a local server (PHP 8.2, MariaDB) using scripted HTTP requests and manual browser testing on desktop and mobile widths.</p>
   <table>
     <tr><th style="width:5%">#</th><th style="width:35%">Test case</th><th>Expected result</th><th style="width:9%">Result</th></tr>
-    <tr><td>1</td><td>Import <code>janetgreen.sql</code></td><td>12 tables created; 36 sample products in 13 categories, 6 materials, 3 brands and the admin account loaded</td><td class="tick">Pass</td></tr>
+    <tr><td>1</td><td>Import <code>janetgreen.sql</code></td><td>11 tables created; 36 sample products in 13 categories and 6 materials, plus the admin account</td><td class="tick">Pass</td></tr>
     <tr><td>2</td><td>All storefront pages load</td><td>HTTP 200, no PHP errors</td><td class="tick">Pass</td></tr>
     <tr><td>3</td><td>Register with invalid data</td><td>All validation errors shown; no account created</td><td class="tick">Pass</td></tr>
     <tr><td>4</td><td>Register with valid data</td><td>Account created, logged in, guest cart merged</td><td class="tick">Pass</td></tr>
@@ -779,6 +778,11 @@ $result = $orders->completePayment($event['data']['reference'], 'webhook');</pre
     <tr><td>33</td><td>Paid amount differs from checkout, or cart changed during payment</td><td>No order created; payment flagged "review" for staff</td><td class="tick">Pass</td></tr>
     <tr><td>34</td><td>Customer uses another customer's payment reference</td><td>Rejected: "does not match your account"</td><td class="tick">Pass</td></tr>
     <tr><td>35</td><td>Live webhook from Paystack (after deployment)</td><td>Order recorded via webhook</td><td><span class="fill">[Pass]</span></td></tr>
+    <tr><td>36</td><td>Set a product's stock to 0</td><td>Product disappears from the shop, search, suggestions, home page and category counts; still visible in the admin product list</td><td class="tick">Pass</td></tr>
+    <tr><td>37</td><td>Filter Kitchen &amp; Dining by GH₵40–100 and "Sets &amp; multipacks"</td><td>Only matching in-stock products listed; heading keeps the department name</td><td class="tick">Pass</td></tr>
+    <tr><td>38</td><td>Click Remove in the bag, then "Keep it" / "Yes, remove"</td><td>Keep: nothing changes. Remove: item removed, message shown</td><td class="tick">Pass</td></tr>
+    <tr><td>39</td><td>Lower a bag quantity to 0 (− button or typing 0)</td><td>"Remove this item?" pop-up; "Keep it" restores quantity 1</td><td class="tick">Pass</td></tr>
+    <tr><td>40</td><td>Type "bro" in the search box</td><td>Suggestions with photos appear (brooms first); arrow keys + Enter open the product</td><td class="tick">Pass</td></tr>
   </table>
 </section>
 
@@ -843,12 +847,14 @@ $result = $orders->completePayment($event['data']['reference'], 'webhook');</pre
   <h1>Appendix — Screenshots</h1>
   <p class="note">Screenshots were taken on the development server with sample products. <span class="fill">[Replace them with screenshots from the live site, showing the address bar, once deployed — and add the order invoice and dashboard after your test payments.]</span></p>
   <figure><img src="img/home.png" alt="Home page"><figcaption>Figure A1 — Home page: hero, categories and featured products</figcaption></figure>
-  <figure><img src="img/shop.png" alt="Shop page"><figcaption>Figure A2 — Kitchen &amp; Dining department: the sidebar lists only that department's categories, materials and brands</figcaption></figure>
+  <figure><img src="img/shop.png" alt="Shop page"><figcaption>Figure A2 — Kitchen &amp; Dining department: the sidebar lists that department's categories, price bands, item types and materials</figcaption></figure>
   <figure><img src="img/product.png" alt="Product page"><figcaption>Figure A3 — Product detail page with stock status and quantity selector</figcaption></figure>
   <figure><img src="img/admin_dashboard.png" alt="Admin dashboard"><figcaption>Figure A4 — Admin dashboard: sales, orders, customers, low stock, monthly chart, top sellers</figcaption></figure>
   <figure><img src="img/admin_products.png" alt="Admin products"><figcaption>Figure A5 — Admin product list with quick stock update</figcaption></figure>
-  <figure><img src="img/admin_productform.png" alt="Admin product form"><figcaption>Figure A6 — Add / edit product form with category, material and brand drop-downs and image upload</figcaption></figure>
+  <figure><img src="img/admin_productform.png" alt="Admin product form"><figcaption>Figure A6 — Add / edit product form with category and material drop-downs and image upload</figcaption></figure>
   <figure><img src="img/admin_orders.png" alt="Admin orders"><figcaption>Figure A7 — Orders list with status filter and payment channel</figcaption></figure>
+  <figure><img src="img/bag.png" alt="Shopping bag with remove confirmation"><figcaption>Figure A8 — Shopping bag: "Continue shopping" at the top, Remove on the right, and the confirmation pop-up</figcaption></figure>
+  <figure><img src="img/search.png" alt="Search suggestions"><figcaption>Figure A9 — Search suggestions with product photos while the customer types</figcaption></figure>
 </section>
 
 </body>

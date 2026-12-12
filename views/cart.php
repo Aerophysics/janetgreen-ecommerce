@@ -14,7 +14,10 @@ require __DIR__ . '/layout/header.php';
 
 <section class="bag-head">
     <h1 class="display"><?= fancy('Shopping Bag') ?></h1>
-    <?php if ($items): ?><span class="muted"><?= (int) $count ?> item<?= $count === 1 ? '' : 's' ?></span><?php endif; ?>
+    <?php if ($items): ?>
+        <span class="muted"><?= (int) $count ?> item<?= $count === 1 ? '' : 's' ?></span>
+        <a class="bag-continue" href="<?= e(url('views/all_products.php')) ?>">← Continue shopping</a>
+    <?php endif; ?>
 </section>
 
 <?php if (!$items): ?>
@@ -39,7 +42,7 @@ require __DIR__ . '/layout/header.php';
         <form id="cart-form" action="<?= e(url('actions/update_qty_action.php')) ?>" method="POST">
             <?= csrf_field() ?>
             <div class="bag-row bag-row-head">
-                <span>Item</span><span>Price</span><span>Quantity</span><span class="num">Total</span>
+                <span>Item</span><span>Price</span><span>Quantity</span><span class="num">Total</span><span><span class="sr-only">Remove</span></span>
             </div>
             <?php foreach ($items as $it):
                 $stock = (int) $it['product_stock'];
@@ -58,25 +61,28 @@ require __DIR__ . '/layout/header.php';
                             <p class="bag-stock <?= $stock < 1 ? 'out' : ($stock <= 5 ? 'low' : 'in') ?>">
                                 <?= $stock < 1 ? 'Out of stock' : ($stock <= 5 ? "Only $stock left" : 'In stock') ?>
                             </p>
-                            <button type="submit" form="remove-one-<?= $pid ?>" class="bag-remove">Remove</button>
                         </div>
                     </div>
                     <span class="bag-price" data-label="Price"><?= e(money($it['product_price'])) ?></span>
                     <span class="bag-qty" data-label="Quantity">
                         <input type="hidden" name="update[]" value="<?= $pid ?>">
-                        <span class="qty-stepper" data-max="<?= max(1, $stock) ?>" data-autosubmit>
+                        <span class="qty-stepper" data-max="<?= max(1, $stock) ?>" data-autosubmit data-remove-form="remove-one-<?= $pid ?>" data-title="<?= e($it['product_title']) ?>">
                             <button type="button" data-step="-1" aria-label="Decrease quantity">−</button>
-                            <input type="number" name="qty[]" value="<?= (int) $it['qty'] ?>" min="1" max="<?= max(1, $stock) ?>" aria-label="Quantity for <?= e($it['product_title']) ?>">
+                            <input type="number" name="qty[]" value="<?= (int) $it['qty'] ?>" min="0" max="<?= max(1, $stock) ?>" aria-label="Quantity for <?= e($it['product_title']) ?>">
                             <button type="button" data-step="1" aria-label="Increase quantity">+</button>
                         </span>
                     </span>
                     <span class="bag-total num" data-label="Total"><?= e(money($it['line_total'])) ?></span>
+                    <span class="bag-remove-cell">
+                        <button type="submit" form="remove-one-<?= $pid ?>" class="bag-remove" data-confirm-remove data-title="<?= e($it['product_title']) ?>"
+                                aria-label="Remove <?= e($it['product_title']) ?> from your bag" title="Remove">
+                            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+                            <span>Remove</span>
+                        </button>
+                    </span>
                 </div>
             <?php endforeach; ?>
-            <div class="bag-actions">
-                <a class="account-link" href="<?= e(url('views/all_products.php')) ?>">← Continue shopping</a>
-                <button type="submit" class="btn btn-outline btn-square bag-update">Update bag</button>
-            </div>
+            <noscript><div class="bag-actions"><button type="submit" class="btn btn-outline btn-square">Save quantities</button></div></noscript>
         </form>
         <?php foreach ($items as $it): ?>
             <form id="remove-one-<?= (int) $it['p_id'] ?>" action="<?= e(url('actions/remove_from_cart_action.php')) ?>" method="POST" hidden>
@@ -98,13 +104,24 @@ require __DIR__ . '/layout/header.php';
         <ul class="bag-perks">
             <li>Pay securely with Mobile Money or card</li>
             <li>Free pickup in Accra, or delivery in 1–2 days</li>
-            <li>7-day returns on damaged or wrong items</li>
         </ul>
         <div class="pay-badges bag-badges" aria-label="Accepted payments">
             <span>MTN MoMo</span><span>Telecel Cash</span><span>AT Money</span><span>Visa</span><span>Mastercard</span>
         </div>
     </aside>
 </div>
+
+<!-- "Remove this item?" pop-up (used by the bin buttons and when a quantity is set to 0) -->
+<dialog class="confirm-dialog" id="remove-dialog" aria-labelledby="remove-dialog-title">
+    <form method="dialog">
+        <h2 id="remove-dialog-title">Remove this item?</h2>
+        <p>Do you want to remove <strong data-dialog-item>this item</strong> from your shopping bag?</p>
+        <div class="confirm-actions">
+            <button value="cancel" class="btn btn-outline btn-square">Keep it</button>
+            <button value="confirm" class="btn btn-square btn-danger">Yes, remove</button>
+        </div>
+    </form>
+</dialog>
 <?php endif; ?>
 
 <?php require __DIR__ . '/layout/footer.php'; ?>

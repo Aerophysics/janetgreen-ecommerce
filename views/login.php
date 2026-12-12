@@ -76,8 +76,10 @@ require __DIR__ . '/layout/header.php';
                 <small class="error-msg" id="reg_pass-error"></small>
             </div>
             <ul class="pass-rules" data-pass-rules="reg_pass">
-                <li data-rule="len">Must be 8 or more characters</li>
-                <li data-rule="mix">Must include at least one number and letter</li>
+                <li data-rule="len">At least 8 characters</li>
+                <li data-rule="case">An uppercase and a lowercase letter</li>
+                <li data-rule="num">At least one number</li>
+                <li data-rule="sym">At least one special character (e.g. ! @ # $)</li>
             </ul>
             <div class="fl-field">
                 <input type="tel" id="customer_contact" name="customer_contact" placeholder=" " required maxlength="15" autocomplete="tel" value="<?= $reg('customer_contact') ?>">

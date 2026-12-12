@@ -4,7 +4,6 @@ require_admin();
 
 $ctl        = new ProductController();
 $categories = $ctl->getAllCategories();
-$brands     = $ctl->getAllBrands();
 $materials  = $ctl->getAllMaterials();
 
 // Edit mode when ?edit_id=N is present
@@ -31,10 +30,9 @@ require __DIR__ . '/../layout/header.php';
 <nav class="breadcrumb"><a href="<?= e(url('views/admin/products.php')) ?>">Products</a> / <span><?= $product ? 'Edit' : 'Add' ?></span></nav>
 <h1 class="page-title"><?= $product ? 'Edit product' : 'Add a new product' ?></h1>
 
-<?php if (!$categories || !$brands || !$materials): ?>
+<?php if (!$categories || !$materials): ?>
     <div class="alert alert-error">Before adding products, create at least one
-        <a href="<?= e(url('views/admin/category.php')) ?>">category</a>,
-        <a href="<?= e(url('views/admin/brand.php')) ?>">brand</a> and
+        <a href="<?= e(url('views/admin/category.php')) ?>">category</a> and
         <a href="<?= e(url('views/admin/material.php')) ?>">material</a>.</div>
 <?php endif; ?>
 
@@ -63,7 +61,7 @@ require __DIR__ . '/../layout/header.php';
                     <small class="error-msg" id="product_stock-error"></small>
                 </div>
             </div>
-            <div class="field-row three">
+            <div class="field-row">
                 <div class="field">
                     <label for="product_cat">Category</label>
                     <select id="product_cat" name="product_cat" required>
@@ -83,16 +81,6 @@ require __DIR__ . '/../layout/header.php';
                         <?php endforeach; ?>
                     </select>
                     <small class="error-msg" id="product_material-error"></small>
-                </div>
-                <div class="field">
-                    <label for="product_brand">Brand</label>
-                    <select id="product_brand" name="product_brand" required>
-                        <option value="">Choose…</option>
-                        <?php foreach ($brands as $b): ?>
-                            <option value="<?= (int) $b['brand_id'] ?>" <?= $sel('product_brand', $b['brand_id']) ?>><?= e($b['brand_name']) ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                    <small class="error-msg" id="product_brand-error"></small>
                 </div>
             </div>
             <div class="field">

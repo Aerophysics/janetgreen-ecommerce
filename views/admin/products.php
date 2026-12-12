@@ -33,7 +33,7 @@ require __DIR__ . '/../layout/header.php';
     <?php foreach ($products as $p): ?>
         <tr>
             <td><img class="thumb" src="<?= e(product_image_url($p['product_image'])) ?>" alt=""></td>
-            <td><a href="<?= e(url('views/single_product.php?pro_id=' . (int) $p['product_id'])) ?>" target="_blank"><?= e($p['product_title']) ?></a><br><small class="muted"><?= e($p['brand_name']) ?></small></td>
+            <td><a href="<?= e(url('views/single_product.php?pro_id=' . (int) $p['product_id'])) ?>" target="_blank"><?= e($p['product_title']) ?></a></td>
             <td><?= e($p['cat_name']) ?></td>
             <td><?= e($p['material_name']) ?></td>
             <td class="num"><?= e(money($p['product_price'])) ?></td>

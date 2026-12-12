@@ -2,7 +2,7 @@
 
 A web store for **Janet Green Plastic Ventures**, a household goods importer and retailer in Accra, Ghana.
 Customers can browse pegs, cutlery, brooms, dustpans, knives, chopping boards, plates and storage items by
-**category, material and brand**, search, add items to a cart, and pay with **Mobile Money or card** through Paystack.
+**category, material, price and item type**, search (with photo suggestions while typing), add items to a cart, and pay with **Mobile Money or card** through Paystack.
 Admins manage the catalogue, stock, orders and customers from a dashboard.
 
 **Stack:** PHP 8 (no framework, MVC), MySQL/MariaDB, HTML5, CSS3, vanilla JavaScript, Paystack Inline JS + Verify API.
@@ -14,10 +14,10 @@ Admins manage the catalogue, stock, orders and customers from a dashboard.
 | Customer | Admin |
 |---|---|
 | Browse the home page, category tiles, featured products and new arrivals | Dashboard: total sales, today's sales, orders to fulfil, customers, low-stock alerts |
-| Shop page with filters (category + material + brand), in-stock toggle, sorting and pagination | Six-month sales chart and top-selling products |
-| Keyword search (title, keywords, category, material) | Add, edit and delete products, with image upload |
+| Shop page with filters (category, material, price, item type), sorting and pagination; out-of-stock items are hidden | Six-month sales chart and top-selling products |
+| Keyword search (title, keywords, category, material) with live suggestions | Add, edit and delete products, with image upload |
 | Product detail page with stock status, quantity picker and related products | Quick stock updates from the product list and dashboard |
-| Guest cart (by IP), merged into the customer's cart on login | Add, edit and delete categories, brands and materials |
+| Guest cart (by IP), merged into the customer's cart on login | Add, edit and delete categories and materials |
 | Update quantities, remove items, stock limits enforced | Orders list with status filter; order detail and status updates |
 | Checkout: free pickup or delivery within Accra (flat fee) | Customer list; promote a customer to admin or demote an admin |
 | **Pay with Mobile Money** (MTN, Telecel, AirtelTigo) or **card** (Visa, Mastercard) | Printable invoices |
@@ -65,7 +65,8 @@ On the live site (`APP_DEBUG = false`) it is only ever e-mailed.
 
 ### Updating an existing database
 If you imported `janetgreen.sql` before December 2026, run `database/migration_2026-12_reset_webhook.sql` once
-(phpMyAdmin → Import) to add the `password_resets` and `pending_payments` tables. New installs don't need it.
+(phpMyAdmin → Import) to add the `password_resets` and `pending_payments` tables, then
+`database/migration_2026-12_remove_brands.sql` to drop the old brands table. New installs don't need either.
 
 ### Branding and photos
 - `images/logo-mark.png` (header, footer, app icon) and `images/favicon.png` (browser tab) come from the JG monogram logo.
@@ -109,15 +110,15 @@ Browser ──► views/*.php ──► controllers/*.php ──► classes/*.ph
 | Layer | Folder | Responsibility |
 |---|---|---|
 | Core | `core/` | `db_class.php` (one shared mysqli connection and prepared-statement helpers), `db_cred.php` (secrets), `core.php` (session, helpers, access control, CSRF, uploads, error logger) |
-| Model | `classes/` | `CustomerClass`, `ProductClass` (products, categories, brands, materials), `CartClass`, `OrderClass` (orders, payments, reports). SQL only. |
+| Model | `classes/` | `CustomerClass`, `ProductClass` (products, categories, materials), `CartClass`, `OrderClass` (orders, payments, reports). SQL only. |
 | Controller | `controllers/` | `CustomerController`, `ProductController`, `CartController`, `OrderController`. Business rules (e.g. duplicate email, stock limits, last-admin protection, Paystack verification). Return arrays; no output. |
 | Actions | `actions/` | One file per form submission (`register_action.php`, `add_to_cart_action.php`, `process_payment_action.php`, …). |
 | Views | `views/` | HTML templates. Shared layout in `views/layout/`, reusable parts in `views/partials/`, customer area in `views/account/`, admin area in `views/admin/`. |
 | Assets | `css/`, `js/`, `images/` | `validate.js` (regex form validation, image checks) and `cart.js` (quantity stepper, delivery fee preview, mobile filters). |
 
-### Database (12 tables)
-`customer`, `categories`, `brands`, `materials`, `products`, `cart`, `orders`, `orderdetails`, `payment`, `login_attempts`, `password_resets`, `pending_payments`.
-- `products` has foreign keys to category, brand and material, plus a `product_stock` column.
+### Database (11 tables)
+`customer`, `categories`, `materials`, `products`, `cart`, `orders`, `orderdetails`, `payment`, `login_attempts`, `password_resets`, `pending_payments`.
+- `products` has foreign keys to category and material, plus a `product_stock` column.
 - `orderdetails.unit_price` stores the price at the time of sale, so later price changes don't alter old invoices.
 - `orders.customer_id` and `payment.customer_id` are set to `NULL` if a customer deletes their account, so sales records survive.
 - `payment.reference` is `UNIQUE`, so the same Paystack payment can never be recorded twice.
@@ -148,7 +149,7 @@ Browser ──► views/*.php ──► controllers/*.php ──► classes/*.ph
 | SQL injection | Every query with input uses mysqli prepared statements (`Database::run()`). Table and column names come only from whitelists. |
 | XSS | All output passes through `e()` (`htmlspecialchars`). Input is trimmed and stripped of tags. |
 | CSRF | A per-session token on every POST form, checked with `hash_equals` in each action. Add-to-cart uses POST, not a GET link. |
-| Password theft | `password_hash` (bcrypt), `password_verify` and automatic rehashing. Rules: 8–72 characters, at least one number. |
+| Password theft | `password_hash` (bcrypt), `password_verify` and automatic rehashing. Rules: 8–72 characters with an uppercase letter, a lowercase letter, a number and a special character. |
 | Brute force | 5 failed logins per IP and email lock that pair out for 15 minutes (`login_attempts` table). |
 | Session fixation and hijacking | `session_regenerate_id()` on login and password change. Cookie is `HttpOnly`, `SameSite=Lax`, and `Secure` on HTTPS. |
 | Access control | `require_login()` and `require_admin()` run before any output. Customers can only open their own invoices. |
@@ -166,14 +167,14 @@ core/         db_class.php, db_cred.php (gitignored), db_cred.sample.php, core.p
 classes/      CustomerClass, ProductClass, CartClass, OrderClass
 controllers/  CustomerController, ProductController, CartController, OrderController
 actions/      register, login, update_account, change_pass, delete_account, update_role,
-              add/update/delete_{brand,category,material,product}, update_stock,
+              add/update/delete_{category,material,product}, update_stock,
               add_to_cart, remove_from_cart, update_qty, checkout, process_payment, update_order_status
 views/        home, all_products, single_product, search_results, cart, checkout, payment,
               payment_success, payment_failed, login, register, policies
   layout/     header, footer, sidebar
   partials/   product_card, invoice, profile_fields
   account/    my_account, order, edit_account, change_pass, delete_account
-  admin/      dashboard, products, product, category, brand, material, orders, order, customers
+  admin/      dashboard, products, product, category, material, orders, order, customers
   emails/     order_confirmation
 css/ js/ images/ error/ database/janetgreen.sql
 index.php  logout.php

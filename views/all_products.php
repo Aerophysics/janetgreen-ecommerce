@@ -6,30 +6,46 @@ $ctl = new ProductController();
 $activeFilters = [
     'cat'      => positive_int($_GET['cat'] ?? null) ?? 0,
     'material' => positive_int($_GET['material'] ?? null) ?? 0,
-    'brand'    => positive_int($_GET['brand'] ?? null) ?? 0,
+];
+// Price: one of the sidebar bands, or a typed-in min / max range (GH₵)
+$bands    = $ctl->getPriceBands();
+$minPrice = is_numeric($_GET['min_price'] ?? null) ? max(0, min(100000, (float) $_GET['min_price'])) : 0;
+$maxPrice = is_numeric($_GET['max_price'] ?? null) ? max(0, min(100000, (float) $_GET['max_price'])) : 0;
+if ($minPrice && $maxPrice && $minPrice > $maxPrice) {
+    [$minPrice, $maxPrice] = [$maxPrice, $minPrice];
+}
+$activeFilters += [
+    'price'     => !$minPrice && !$maxPrice && isset($bands[$_GET['price'] ?? '']) ? $_GET['price'] : '',
+    'min_price' => $minPrice,
+    'max_price' => $maxPrice,
+    'pack'      => in_array($_GET['pack'] ?? '', ['set', 'single'], true) ? $_GET['pack'] : '',
 ];
 $sort    = in_array($_GET['sort'] ?? '', ['newest', 'price_asc', 'price_desc', 'name'], true) ? $_GET['sort'] : 'newest';
-$inStock = !empty($_GET['in_stock']);
 $page    = positive_int($_GET['page'] ?? 1) ?? 1;
 
 // ?group=kitchen etc. — a main-menu department (several categories at once)
-$groups    = nav_groups($ctl->getAllCategories());
+$groups    = nav_groups($ctl->getShopCategories());
 $groupSlug = isset($groups[$_GET['group'] ?? '']) ? $_GET['group'] : '';
 $groupCats = $groupSlug ? array_map(fn($c) => (int) $c['cat_id'], $groups[$groupSlug]['cats']) : [];
 
-$result = $ctl->filterProducts($activeFilters + ['in_stock' => $inStock, 'cats' => $activeFilters['cat'] ? [] : $groupCats], $sort, $page, 12);
+$result = $ctl->filterProducts($activeFilters + ['cats' => $activeFilters['cat'] ? [] : $groupCats], $sort, $page, 12);
 
 // Heading from the chosen filters
 $labels = [];
 if ($activeFilters['cat'] && ($c = $ctl->getCategoryById($activeFilters['cat'])))           $labels[] = $c['cat_name'];
 if ($activeFilters['material'] && ($m = $ctl->getMaterialById($activeFilters['material']))) $labels[] = $m['material_name'];
-if ($activeFilters['brand'] && ($b = $ctl->getBrandById($activeFilters['brand'])))          $labels[] = $b['brand_name'];
 if (!$labels && $groupSlug) $labels[] = $groups[$groupSlug]['label'];
 $pageTitle = $labels ? implode(' · ', $labels) : 'All Products';
 
+// Price / item type are shown under the heading, next to the product count
+$extra = [];
+if ($activeFilters['price'])                                                                  $extra[] = $bands[$activeFilters['price']][0];
+if ($minPrice || $maxPrice) $extra[] = $maxPrice ? ($minPrice ? money($minPrice) . ' – ' . money($maxPrice) : 'Up to ' . money($maxPrice)) : money($minPrice) . ' and above';
+if ($activeFilters['pack'])                                                                   $extra[] = $activeFilters['pack'] === 'set' ? 'Sets & multipacks' : 'Single items';
+
 /** Rebuild the current query string with overrides (for sort + pagination links). */
-$qs = function (array $override) use ($activeFilters, $sort, $inStock, $groupSlug) {
-    $params = array_filter($activeFilters + ['group' => $groupSlug, 'sort' => $sort, 'in_stock' => $inStock ? 1 : 0]);
+$qs = function (array $override) use ($activeFilters, $sort, $groupSlug) {
+    $params = array_filter($activeFilters + ['group' => $groupSlug, 'sort' => $sort]);
     return url('views/all_products.php?' . http_build_query(array_merge($params, $override)));
 };
 
@@ -43,14 +59,13 @@ require __DIR__ . '/layout/header.php';
         <div class="toolbar">
             <div>
                 <h1 class="page-title"><?= e($pageTitle) ?></h1>
-                <p class="muted"><?= (int) $result['total'] ?> product<?= $result['total'] == 1 ? '' : 's' ?></p>
+                <p class="muted"><?= (int) $result['total'] ?> product<?= $result['total'] == 1 ? '' : 's' ?><?= $extra ? ' · ' . e(implode(' · ', $extra)) : '' ?></p>
             </div>
             <form method="GET" class="toolbar-form">
                 <?php if ($groupSlug): ?><input type="hidden" name="group" value="<?= e($groupSlug) ?>"><?php endif; ?>
                 <?php foreach (array_filter($activeFilters) as $k => $v): ?>
-                    <input type="hidden" name="<?= e($k) ?>" value="<?= (int) $v ?>">
+                    <input type="hidden" name="<?= e($k) ?>" value="<?= e((string) $v) ?>">
                 <?php endforeach; ?>
-                <label class="check"><input type="checkbox" name="in_stock" value="1" <?= $inStock ? 'checked' : '' ?> onchange="this.form.submit()"> In stock only</label>
                 <select name="sort" onchange="this.form.submit()" aria-label="Sort products">
                     <option value="newest" <?= $sort === 'newest' ? 'selected' : '' ?>>Newest</option>
                     <option value="price_asc" <?= $sort === 'price_asc' ? 'selected' : '' ?>>Price: low to high</option>
@@ -62,7 +77,7 @@ require __DIR__ . '/layout/header.php';
         </div>
 
         <?php if (!$result['rows']): ?>
-            <div class="empty">No products found. <a href="<?= e(url('views/all_products.php')) ?>">Clear filters</a></div>
+            <div class="empty">No products match these filters. <a href="<?= e(url('views/all_products.php' . ($groupSlug ? '?group=' . $groupSlug : ''))) ?>">Clear filters</a></div>
         <?php else: ?>
             <div class="grid products-grid">
                 <?php foreach ($result['rows'] as $p) { include __DIR__ . '/partials/product_card.php'; } ?>
