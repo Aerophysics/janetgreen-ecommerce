@@ -8,6 +8,9 @@
 require_once __DIR__ . '/db_cred.php';
 require_once __DIR__ . '/db_class.php';
 
+// Added after the first release: default so an older db_cred.php keeps working.
+defined('EMAIL_DNS_CHECK') || define('EMAIL_DNS_CHECK', true);   // reject emails whose domain can't receive mail
+
 // ---------------------------------------------------------------------
 // Errors → our own log file (error/error.log)
 // ---------------------------------------------------------------------
@@ -479,6 +482,54 @@ function send_mail(string $to, string $subject, string $html): bool
     return $ok;
 }
 
+// ---------------------------------------------------------------------
+// Input cleaning: no stray spaces in what customers type
+// ---------------------------------------------------------------------
+
+/** One-line text (names, cities): tags removed, ends trimmed, runs of spaces collapsed to one. */
+function clean_line($value): string
+{
+    return trim(preg_replace('/\s+/u', ' ', strip_tags((string) $value)) ?? '');
+}
+
+/** E-mail: lower case with every space removed (no e-mail address can contain one). */
+function clean_email($value): string
+{
+    return strtolower(preg_replace('/\s+/u', '', strip_tags((string) $value)) ?? '');
+}
+
+/**
+ * Phone: spaces, dashes, dots and brackets removed. Ghana numbers written as +233 / 233
+ * are stored in the local 0XXXXXXXXX form, so the same number always looks the same.
+ */
+function clean_phone($value): string
+{
+    $p = preg_replace('/[\s\-().]+/u', '', strip_tags((string) $value)) ?? '';
+    if (preg_match('/^\+?233(\d{9})$/', $p, $m)) {
+        $p = '0' . $m[1];
+    }
+    return $p;
+}
+
+/** A local 10-digit number (0XXXXXXXXX) or an international one starting with +. */
+function valid_phone(string $p): bool
+{
+    return (bool) preg_match('/^(0\d{9}|\+\d{8,14})$/', $p);
+}
+
+/** Valid format and a domain that can actually receive mail (catches typos like gmial.con). */
+function valid_email(string $email): bool
+{
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 50) {
+        return false;
+    }
+    if (!EMAIL_DNS_CHECK) {
+        return true;
+    }
+    $domain = substr(strrchr($email, '@'), 1);
+    return checkdnsrr($domain, 'MX') || checkdnsrr($domain, 'A');
+}
+
 // Main-menu departments: slug => [label, category names]. Categories are matched by name
 // (case-insensitive); any category not listed here still appears under "Shop All".
 const NAV_GROUPS = [
@@ -520,25 +571,25 @@ const ORDER_STATUSES = ['paid', 'processing', 'ready for pickup', 'collected', '
 function validate_profile(array $in, bool $withEmailAndPassword): array
 {
     $d = [
-        'name'    => clean($in['customer_name'] ?? ''),
-        'country' => clean($in['customer_country'] ?? ''),
-        'city'    => clean($in['customer_city'] ?? ''),
-        'contact' => clean($in['customer_contact'] ?? ''),
-        'address' => clean($in['customer_address'] ?? ''),
+        'name'    => clean_line($in['customer_name'] ?? ''),
+        'country' => clean_line($in['customer_country'] ?? ''),
+        'city'    => clean_line($in['customer_city'] ?? ''),
+        'contact' => clean_phone($in['customer_contact'] ?? ''),
+        'address' => clean_line($in['customer_address'] ?? ''),
     ];
     $errors = [];
     if (mb_strlen($d['name']) < 2 || mb_strlen($d['name']) > 100)  $errors[] = 'Full name must be 2–100 characters.';
     if ($d['country'] === '' || mb_strlen($d['country']) > 30)      $errors[] = 'Please choose your country.';
     if ($d['city'] === '' || mb_strlen($d['city']) > 30)            $errors[] = 'City is required (max 30 characters).';
-    if (!preg_match('/^[0-9+\-\s]{7,15}$/', $d['contact']))         $errors[] = 'Enter a valid phone number (7–15 digits).';
+    if (!valid_phone($d['contact']))                                $errors[] = 'Enter a valid phone number, e.g. 0241234567 or +233241234567.';
     if (mb_strlen($d['address']) > 255)                             $errors[] = 'Address is too long.';
 
     if ($withEmailAndPassword) {
-        $d['email']    = strtolower(clean($in['customer_email'] ?? ''));
+        $d['email']    = clean_email($in['customer_email'] ?? '');
         $d['password'] = (string) ($in['customer_pass'] ?? '');
         $confirm       = (string) ($in['confirm_pass'] ?? '');
-        if (!filter_var($d['email'], FILTER_VALIDATE_EMAIL) || strlen($d['email']) > 50) {
-            $errors[] = 'Enter a valid email address (max 50 characters).';
+        if (!valid_email($d['email'])) {
+            $errors[] = 'Enter a real email address (max 50 characters). We couldn\'t find a mail server for this one; check the spelling.';
         }
         if (!strong_password($d['password'])) {
             $errors[] = PASSWORD_RULE;

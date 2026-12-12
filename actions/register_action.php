@@ -5,7 +5,7 @@ verify_csrf();
 
 // The sign-in page form has separate first / last name boxes; the database stores one name.
 if (isset($_POST['first_name']) || isset($_POST['last_name'])) {
-    $_POST['customer_name'] = trim(clean($_POST['first_name'] ?? '') . ' ' . clean($_POST['last_name'] ?? ''));
+    $_POST['customer_name'] = clean_line(($_POST['first_name'] ?? '') . ' ' . ($_POST['last_name'] ?? ''));
 }
 
 [$data, $errors] = validate_profile($_POST, true);

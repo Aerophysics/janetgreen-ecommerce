@@ -84,6 +84,12 @@ same way as for accounts. An email that belongs to a real account must sign in i
 view orders placed in their own browser session. Registering later with the same email upgrades the guest
 record to a normal account, which keeps its orders. Guest records cannot sign in or reset a password.
 
+### Clean input
+Emails are checked for a domain that can receive mail (catches typos like `gmial.con`).
+Spaces are removed as customers type emails and phone numbers; other boxes can't start with a space or hold
+double spaces. The server cleans the same way (`clean_email`, `clean_phone`, `clean_line` in `core/core.php`) and
+stores Ghana numbers as `0XXXXXXXXX`.
+
 ## 3. Deploy to a live server
 
 1. Upload all files to `public_html/` (or a sub-folder) using cPanel File Manager, FTP or `git clone`.

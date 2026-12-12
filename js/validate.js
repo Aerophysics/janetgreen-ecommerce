@@ -7,7 +7,7 @@
 
     var RX = {
         email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-        phone: /^[0-9+\-\s]{7,15}$/,
+        phone: /^(0\d{9}|\+\d{8,14})$/,     // after cleanPhone(): same rule as valid_phone() in core.php
         pass:  /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,72}$/
     };
     var MAX_IMAGE_BYTES = 2 * 1024 * 1024;
@@ -15,6 +15,58 @@
 
     function $(id) { return document.getElementById(id); }
     function val(id) { var el = $(id); return el ? el.value.trim() : ''; }
+
+    /** Same as clean_phone() in core.php: no spaces or dashes; +233 / 233 numbers in local 0XXXXXXXXX form. */
+    function cleanPhone(v) {
+        v = String(v || '').replace(/[\s\-().]+/g, '');
+        var m = v.match(/^\+?233(\d{9})$/);
+        return m ? '0' + m[1] : v;
+    }
+    function phoneVal(id) { return cleanPhone(val(id)); }
+
+    // ---- No stray spaces in what customers type ------------------------------
+    // Emails and phone numbers can never contain a space: they are removed as the
+    // customer types or pastes. Other text boxes can't start with a space or hold double
+    // spaces, and are trimmed when the customer leaves the box. Passwords are left alone.
+    function setKeepingCaret(el, next) {
+        if (el.value === next) return;
+        var pos = el.selectionStart, before = el.value.slice(0, pos == null ? el.value.length : pos);
+        var removed = before.length - tidy(el, before, true).length;
+        el.value = next;
+        if (pos != null && document.activeElement === el) {
+            try { el.setSelectionRange(pos - removed, pos - removed); } catch (e) { /* type=email has no caret API */ }
+        }
+    }
+    function kind(el) {
+        if (el.matches('[data-digits]')) return 'digits';
+        if (el.type === 'email' || el.matches('[data-nospace]')) return 'nospace';
+        if (el.type === 'tel') return 'phone';
+        if (el.tagName === 'TEXTAREA' || ['text', 'search'].indexOf(el.type) !== -1) return 'text';
+        return null;
+    }
+    function tidy(el, v, typing) {
+        switch (kind(el)) {
+            case 'digits':  return v.replace(/\D+/g, '');
+            case 'nospace': return v.replace(/\s+/g, '');
+            case 'phone':   return v.replace(/[^\d+]+/g, '').replace(/(?!^)\+/g, '');
+            case 'text':
+                v = v.replace(/^\s+/, '').replace(/[ \t\u00a0]{2,}/g, ' ');
+                return typing ? v : v.replace(/\s+$/, '');
+        }
+        return v;
+    }
+    document.addEventListener('input', function (e) {
+        var el = e.target;
+        if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) || !kind(el)) return;
+        setKeepingCaret(el, tidy(el, el.value, true));
+    });
+    document.addEventListener('change', function (e) {
+        var el = e.target;
+        if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) || !kind(el)) return;
+        var next = tidy(el, el.value, false);
+        if (el.type === 'tel') next = cleanPhone(next);
+        if (next !== el.value) el.value = next;
+    });
 
     function showError(id, msg) {
         var box = $(id + '-error');
@@ -62,7 +114,7 @@
         if (val('customer_name').length < 2) { showError('customer_name', 'Please enter your full name.'); n++; }
         if (!val('customer_country')) { showError('customer_country', 'Choose your country.'); n++; }
         if (val('customer_city').length < 2) { showError('customer_city', 'Enter your city or town.'); n++; }
-        if (!RX.phone.test(val('customer_contact'))) { showError('customer_contact', 'Enter a valid phone number (7–15 digits).'); n++; }
+        if (!RX.phone.test(phoneVal('customer_contact'))) { showError('customer_contact', 'Enter a valid phone number, e.g. 0241234567.'); n++; }
         return n;
     }
 
@@ -91,7 +143,7 @@
         if (val('last_name').length < 1) { showError('last_name', 'Enter your last name.'); n++; }
         if (!RX.email.test(val('reg_email'))) { showError('reg_email', 'Enter a valid email address.'); n++; }
         if (!RX.pass.test($('reg_pass').value)) { showError('reg_pass', 'At least 8 characters with an uppercase and lowercase letter, a number and a special character.'); n++; }
-        if (!RX.phone.test(val('customer_contact'))) { showError('customer_contact', 'Enter a valid phone number (7–15 digits).'); n++; }
+        if (!RX.phone.test(phoneVal('customer_contact'))) { showError('customer_contact', 'Enter a valid phone number, e.g. 0241234567.'); n++; }
         if (val('customer_city').length < 2) { showError('customer_city', 'Enter your city or town.'); n++; }
         if (!$('consent').checked) { showError('consent', 'Please accept the terms to continue.'); n++; }
         return n;
@@ -126,9 +178,10 @@
         var n = 0;
         if (val('delivery_name').length < 2) { showError('delivery_name', 'Enter the recipient\'s name.'); n++; }
         if ($('guest_email') && !RX.email.test(val('guest_email'))) { showError('guest_email', 'Enter a valid email address for your receipt.'); n++; }
-        if (!RX.phone.test(val('delivery_phone'))) { showError('delivery_phone', 'Enter a valid phone number.'); n++; }
+        if (!RX.phone.test(phoneVal('delivery_phone'))) { showError('delivery_phone', 'Enter a valid phone number, e.g. 0241234567.'); n++; }
         return n;
     });
+
 
     // ---- Admin: product -----------------------------------------------
     guard('product-form', function () {

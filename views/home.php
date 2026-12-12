@@ -85,7 +85,7 @@ require __DIR__ . '/layout/header.php';
         <?php foreach ($showcase as $c): $cimg = $c['sample_image'] ? product_image_url($c['sample_image']) : url('images/placeholder.svg'); ?>
             <a class="cat-card" href="<?= e(url('views/all_products.php?cat=' . (int) $c['cat_id'])) ?>">
                 <img src="<?= e($cimg) ?>" alt="" loading="lazy">
-                <span><strong><?= e($c['cat_name']) ?></strong><small><?= (int) $c['product_count'] ?> items ↳</small></span>
+                <span><strong><?= e($c['cat_name']) ?></strong><small><?php $n = (int) $c['product_count']; ?><?= $n ?> <?= $n === 1 ? 'item' : 'items' ?></small></span>
             </a>
         <?php endforeach; ?>
     </div>

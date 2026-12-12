@@ -23,16 +23,19 @@ if ($problems = $cart->stockProblems($ip, $cid)) {
 }
 
 $method  = 'pickup';                     // the shop does not deliver
-$name    = clean($_POST['delivery_name'] ?? '');
-$phone   = clean($_POST['delivery_phone'] ?? '');
+$name    = clean_line($_POST['delivery_name'] ?? '');
+$phone   = clean_phone($_POST['delivery_phone'] ?? '');
 $channel = ($_POST['payment_channel'] ?? '') === 'card' ? 'card' : 'mobile_money';
+$_POST['delivery_name'] = $name;          // so a redisplayed form shows the cleaned values
+$_POST['delivery_phone'] = $phone;
 
 $errors = [];
 if (mb_strlen($name) < 2 || mb_strlen($name) > 100) $errors[] = 'Enter the recipient\'s name.';
-if (!preg_match('/^[0-9+\-\s]{7,15}$/', $phone))     $errors[] = 'Enter a valid phone number.';
-$guestEmail = strtolower(clean($_POST['guest_email'] ?? ''));
-if ($isGuest && (!filter_var($guestEmail, FILTER_VALIDATE_EMAIL) || strlen($guestEmail) > 50)) {
-    $errors[] = 'Enter a valid email address for your receipt.';
+if (!valid_phone($phone))                            $errors[] = 'Enter a valid phone number, e.g. 0241234567.';
+$guestEmail = clean_email($_POST['guest_email'] ?? '');
+$_POST['guest_email'] = $guestEmail;
+if ($isGuest && !valid_email($guestEmail)) {
+    $errors[] = 'Enter a real email address for your receipt. We couldn\'t find a mail server for this one; check the spelling.';
 }
 if ($errors) {
     set_old($_POST);

@@ -30,7 +30,7 @@ $currentCountry = $_SESSION['old']['customer_country'] ?? ($values['customer_cou
 </div>
 <div class="field">
     <label for="customer_contact">Phone number</label>
-    <input id="customer_contact" name="customer_contact" type="tel" required maxlength="15" value="<?= $v('customer_contact') ?>" placeholder="e.g. 024 123 4567">
+    <input id="customer_contact" name="customer_contact" type="tel" required maxlength="20" value="<?= $v('customer_contact') ?>" placeholder="e.g. 0241234567" inputmode="tel">
     <small class="error-msg" id="customer_contact-error"></small>
 </div>
 <div class="field">

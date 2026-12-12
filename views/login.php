@@ -78,7 +78,7 @@ require __DIR__ . '/layout/header.php';
                 <li data-rule="sym">At least one special character (e.g. ! @ # $)</li>
             </ul>
             <div class="fl-field">
-                <input type="tel" id="customer_contact" name="customer_contact" placeholder=" " required maxlength="15" autocomplete="tel" value="<?= $reg('customer_contact') ?>">
+                <input type="tel" id="customer_contact" name="customer_contact" placeholder=" " required maxlength="20" autocomplete="tel" value="<?= $reg('customer_contact') ?>">
                 <label for="customer_contact">Mobile Number</label>
                 <small class="error-msg" id="customer_contact-error"></small>
             </div>

@@ -871,6 +871,14 @@ body.is-home .bag-count { border-color: transparent; background: #fff; color: va
     .bag-price { display: none; }
     .bag-total { text-align: right !important; align-self: center; }
 }
+/* Small phones: Remove becomes a round icon button (it keeps its aria-label) so the row fits */
+@media (max-width: 420px) {
+    .bag-row { gap: 10px; }
+    .bag-remove span { display: none; }
+    .bag-remove { width: 44px; height: 44px; padding: 0; justify-content: center; }
+    .bag-qty .qty-stepper button { width: 38px; }
+    .bag-qty .qty-stepper input { width: 36px; }
+}
 
 /* Keep the longer main menu on one line; make room on mid-size screens */
 .nav-links a { white-space: nowrap; }
@@ -1061,13 +1069,12 @@ a.kpi:hover { background: var(--tile-hover); color: var(--ink); }
 }
 
 /* =====================================================================
-   Inter on every page, Inter Tight for large headings (free, OFL licence; close to SF Pro).
+   Inter on every page (free, OFL licence; close to SF Pro). Sizes: see "Typography system" below.
    The logo wordmark and the home hero title keep Cormorant Garamond.
    ===================================================================== */
-html.page-inner { font-size: 16.5px; }
+html.page-inner { font-size: 16px; }
 html.page-inner body {
     --sans: 'Inter', 'Helvetica Neue', 'Segoe UI', Arial, sans-serif;
-    --heading: 'Inter Tight', 'Inter', 'Helvetica Neue', Arial, sans-serif;
     font-variant-numeric: normal;
 }
 /* the decorative first letters belong to the serif look, so they become plain here */
@@ -1075,10 +1082,7 @@ html.page-inner .script { font-family: inherit; font-style: normal; font-weight:
 html.page-inner .display, html.page-inner .section-title, html.page-inner .page-title,
 html.page-inner .pdp-title, html.page-inner .account-title { letter-spacing: -.015em; }
 html.page-inner .price-lg, html.page-inner .pay-amount, html.page-inner .section-note a { font-family: var(--sans); }
-@media (max-width: 640px) { html.page-inner { font-size: 16px; } }
 /* Home hero title keeps the original Cormorant Garamond look, a touch lighter than before */
-html.page-inner h1, html.page-inner h2, html.page-inner .display, html.page-inner .section-title,
-html.page-inner .page-title, html.page-inner .pdp-title, html.page-inner .account-title { font-family: var(--heading); letter-spacing: -.005em; }
 html.page-inner .hero-title { font-family: var(--serif); font-weight: 400; }
 html.page-inner .hero-title .script { font-family: var(--script); font-style: italic; font-weight: 400; }
 
@@ -1087,6 +1091,197 @@ html.page-inner .hero-title .script { font-family: var(--script); font-style: it
 .side-back:hover { text-decoration: underline; }
 
 /* ---- Print (invoices) ----------------------------------------------- */
+/* =====================================================================
+   Typography system — one scale for the whole site.
+   Every text style maps to one of these tokens; change a token here to
+   change it everywhere. Headings scale fluidly between mobile and desktop.
+   The "Janet Green" wordmark and the home hero title keep their own look.
+   ===================================================================== */
+:root {
+    --fs-h1: clamp(2rem, 1.6rem + 1.6vw, 2.5rem);          /* 32 → 40px */
+    --fs-h2: clamp(1.625rem, 1.4rem + .7vw, 1.875rem);     /* 26 → 30px */
+    --fs-h3: clamp(1.3125rem, 1.15rem + .5vw, 1.5rem);     /* 21 → 24px */
+    --fs-h4: 1.125rem;                                     /* 18px: card / panel titles */
+    --fs-product: 1.0625rem;                               /* 17px */
+    --fs-price: 1.25rem;                                   /* 20px */
+    --fs-body: 1rem;                                       /* 16px */
+    --fs-small: .875rem;                                   /* 14px */
+    --fs-caption: .8125rem;                                /* 13px: uppercase labels, badges */
+    --fs-nav: .9375rem;                                    /* 15px */
+    --fs-btn: .9375rem;                                    /* 15px */
+    --fs-label: .875rem;                                   /* 14px */
+    --fs-footer: .875rem;                                  /* 14px */
+    --fs-legal: .9375rem;                                  /* 15px */
+    --lh-h1: 1.2; --lh-h2: 1.3; --lh-body: 1.6; --lh-desc: 1.5; --lh-legal: 1.7; --lh-ui: 1.4;
+}
+@media (max-width: 640px) {
+    :root { --fs-product: 1rem; --fs-price: 1.125rem; --fs-nav: .875rem; --fs-footer: .8125rem; }
+}
+
+/* ---- Base */
+html.page-inner body { font-size: var(--fs-body); font-weight: 400; line-height: var(--lh-body); }
+html.page-inner b, html.page-inner strong { font-weight: 600; }
+html.page-inner p { line-height: var(--lh-body); }
+
+/* ---- Headings */
+html.page-inner h1, html.page-inner .display, html.page-inner .page-title, html.page-inner .pdp-title,
+html.page-inner .product-info h1, html.page-inner .account-title, html.page-inner .auth-card h1,
+html.page-inner .band-text {
+    font-size: var(--fs-h1); font-weight: 700; line-height: var(--lh-h1); letter-spacing: -.02em;
+}
+html.page-inner h2, html.page-inner .section-title, html.page-inner .policy-card h2, html.page-inner .auth-panel-title,
+html.page-inner .bag-empty h2, html.page-inner .success-banner h1 {
+    font-size: var(--fs-h2); font-weight: 600; line-height: var(--lh-h2); letter-spacing: -.015em;
+}
+html.page-inner h3 {
+    font-size: var(--fs-h3); font-weight: 600; line-height: var(--lh-h2); letter-spacing: -.01em;
+}
+html.page-inner h4, html.page-inner .co-title, html.page-inner .co-head, html.page-inner .summary h3,
+html.page-inner .bag-summary h2, html.page-inner .acc-card-head h2, html.page-inner .panel-head h2,
+html.page-inner .confirm-dialog h2, html.page-inner .minicart-head, html.page-inner .pdp-accordion summary,
+html.page-inner .policy-card h3 {
+    font-size: var(--fs-h4); font-weight: 600; line-height: var(--lh-h2); letter-spacing: -.005em;
+}
+/* the hero title and wordmark keep their original look */
+html.page-inner .hero-title { font-size: clamp(3.5rem, 12.4vw, 22.7rem); line-height: .88; letter-spacing: -.035em; }
+html.page-inner .brand-text { font-size: 1.7rem; font-weight: 600; letter-spacing: -.01em; line-height: 1; }
+html.page-inner .footer-brand span { font-size: 1.75rem; font-weight: 600; }
+html.page-inner .footer-word { font-size: clamp(2.7rem, 8.5vw, 14.4rem); font-weight: 600; }
+@media (max-width: 640px) {
+    html.page-inner .hero-title { font-size: clamp(3.2rem, 15vw, 6rem); }
+    html.page-inner .brand-text { font-size: 1.3rem; }
+}
+/* Very small phones (320–360px): keep the wordmark clear of the header icons */
+@media (max-width: 360px) {
+    html.page-inner .brand-text { font-size: 1.15rem; }
+    html.page-inner .brand img { width: 30px; height: 30px; }
+    html.page-inner .icon-btn { width: 36px; height: 36px; }
+}
+/* Two-column product cards on small phones: price and add button share a narrow row */
+@media (max-width: 380px) {
+    html.page-inner .product-card .price { font-size: var(--fs-product); }
+    html.page-inner .product-card .card-row { gap: 6px; }
+}
+@media (max-width: 340px) {
+    html.page-inner .product-card .price { font-size: var(--fs-nav); }
+    html.page-inner .product-card .card-add { width: 30px; height: 30px; }
+}
+
+/* ---- Product names and prices */
+html.page-inner .card-title, html.page-inner .bag-title, html.page-inner .minicart-item strong,
+html.page-inner .co-product strong, html.page-inner .cat-card strong {
+    font-size: var(--fs-product); font-weight: 500; line-height: var(--lh-ui); letter-spacing: 0;
+}
+html.page-inner .price, html.page-inner .bag-price, html.page-inner .bag-total, html.page-inner .minicart-item em {
+    font-size: var(--fs-price); font-weight: 600; line-height: var(--lh-ui);
+}
+html.page-inner .pdp-price, html.page-inner .price-lg { font-size: var(--fs-h3); font-weight: 600; line-height: var(--lh-h2); letter-spacing: -.01em; }
+html.page-inner .pay-amount { font-size: var(--fs-h2); font-weight: 600; }
+html.page-inner .kpi strong, html.page-inner .stat strong, html.page-inner .acc-stats strong {
+    font-size: var(--fs-h2); font-weight: 600; line-height: var(--lh-h2);
+}
+html.page-inner .stats strong { font-size: var(--fs-h3); font-weight: 600; }
+
+/* ---- Body copy */
+html.page-inner .intro-text p, html.page-inner .page-hero p, html.page-inner .hero-side p, html.page-inner .acc-head p,
+html.page-inner .bag-empty p, html.page-inner .confirm-dialog p, html.page-inner .auth-form > p.muted,
+html.page-inner .auth-panel li, html.page-inner .pdp-services li, html.page-inner .pdp-stock, html.page-inner .co-sub,
+html.page-inner .co-item, html.page-inner .co-method, html.page-inner .co-guest strong, html.page-inner .acc-order,
+html.page-inner .acc-profile dl, html.page-inner .acc-security, html.page-inner .acc-empty p, html.page-inner .bill-row,
+html.page-inner .summary .row, html.page-inner .dash-order, html.page-inner .dash-head p, html.page-inner .account-link,
+html.page-inner .bag-perks, html.page-inner .perks strong, html.page-inner .perks span, html.page-inner .stats span,
+html.page-inner .bag-head .muted, html.page-inner .bag-continue, html.page-inner .top-list a, html.page-inner .stock-name,
+html.page-inner .status-bars strong, html.page-inner .specs dd, html.page-inner .pay-name, html.page-inner .co-items-total,
+html.page-inner .bag-summary .bill-row, html.page-inner .header-search input, html.page-inner .suggest-title {
+    font-size: var(--fs-body); line-height: var(--lh-body);
+}
+html.page-inner .bill-total, html.page-inner .summary .row.total, html.page-inner .table .grand td {
+    font-size: var(--fs-price); font-weight: 600;
+}
+html.page-inner .pdp-accordion details > div, html.page-inner .pdp-accordion details > dl {
+    font-size: var(--fs-body); line-height: var(--lh-desc);
+}
+
+/* ---- Secondary text */
+html.page-inner .small, html.page-inner .breadcrumb, html.page-inner .hint, html.page-inner .error-msg,
+html.page-inner .card-meta, html.page-inner .side-block a, html.page-inner .tags a, html.page-inner .stock,
+html.page-inner .specs dt, html.page-inner .bag-meta, html.page-inner .bag-stock, html.page-inner .bag-remove,
+html.page-inner .minicart-item small, html.page-inner .minicart-more, html.page-inner .suggest-price,
+html.page-inner .suggest-all, html.page-inner .suggest-none, html.page-inner .lb-count, html.page-inner .gallery-admin-item,
+html.page-inner .chart-val, html.page-inner .chart-label, html.page-inner .bar-val, html.page-inner .bar-label,
+html.page-inner .co-note, html.page-inner .acc-note, html.page-inner .forgot-link, html.page-inner .dev-note,
+html.page-inner .consent, html.page-inner .account-col .consent, html.page-inner .material-links, html.page-inner .cat-card small,
+html.page-inner .section-note, html.page-inner .section-note a, html.page-inner .policy-jump a, html.page-inner .chips a,
+html.page-inner .link-btn, html.page-inner .co-time, html.page-inner .stock-name small, html.page-inner .kpi small,
+html.page-inner .fl-show, html.page-inner .pass-rules, html.page-inner .price-range input, html.page-inner .pay-tile small,
+html.page-inner .side-block a span, html.page-inner .invoice-parties p, html.page-inner .profile-card .specs,
+html.page-inner .chip strong, html.page-inner .panel-head h2 .muted, html.page-inner .pdp-attrs {
+    font-size: var(--fs-small); line-height: var(--lh-desc);
+}
+html.page-inner .error-msg { font-weight: 500; }
+/* Spec lines read as sentences, not labels: normal case keeps them from wrapping on phones */
+html.page-inner .bag-meta, html.page-inner .pdp-attrs { text-transform: none; letter-spacing: 0; }
+html.page-inner .bag-meta { line-height: var(--lh-desc); }
+html.page-inner .consent, html.page-inner .account-col .consent, html.page-inner .consent label { font-weight: 400; }
+/* Unit price is secondary to the line total and must stay on one line */
+html.page-inner .bag-price { font-size: var(--fs-body); font-weight: 500; white-space: nowrap; }
+html.page-inner .bag-total, html.page-inner .price, html.page-inner .pdp-price { white-space: nowrap; }
+
+/* ---- Small uppercase labels and badges (never below 13px) */
+html.page-inner .card-tag, html.page-inner .badge, html.page-inner .status, html.page-inner .eyebrow-dark,
+html.page-inner .side-block h3, html.page-inner .table th, html.page-inner .footer-panel h4, html.page-inner .drop-head,
+html.page-inner .kpi span, html.page-inner .acc-stats span, html.page-inner .stat span, html.page-inner .steps li,
+html.page-inner .invoice-parties h4, html.page-inner .co-secure, html.page-inner .bag-row-head, html.page-inner .acc-order-head,
+html.page-inner .dash-order-head, html.page-inner .chip small, html.page-inner .pdp-eyebrow, html.page-inner .suggest-cat,
+html.page-inner .pdp-gallery .badge, html.page-inner .pay-badges span, html.page-inner .cart-circle {
+    font-size: var(--fs-caption); line-height: var(--lh-ui);
+}
+html.page-inner .card-tag, html.page-inner .badge, html.page-inner .status, html.page-inner .eyebrow-dark,
+html.page-inner .side-block h3, html.page-inner .table th, html.page-inner .footer-panel h4, html.page-inner .drop-head,
+html.page-inner .pdp-eyebrow { font-weight: 600; }
+html.page-inner .steps li::before, html.page-inner .pass-rules li::before { font-size: .75rem; }
+
+/* ---- Navigation */
+html.page-inner .nav-links a, html.page-inner body.is-home .nav-links a, html.page-inner .drop a, html.page-inner .drop-mega a,
+html.page-inner .admin-nav a, html.page-inner .account-panel a:not(.btn), html.page-inner .filter-toggle,
+html.page-inner .cart-pill, html.page-inner .side-back {
+    font-size: var(--fs-nav); font-weight: 500; line-height: var(--lh-ui);
+}
+
+/* ---- Buttons */
+html.page-inner .btn, html.page-inner .btn-lg, html.page-inner .btn-square, html.page-inner .suggest-all {
+    font-size: var(--fs-btn); font-weight: 600; line-height: var(--lh-ui);
+}
+html.page-inner .btn-square { letter-spacing: .1em; }
+html.page-inner .btn-sm { font-size: var(--fs-small); }
+
+/* ---- Forms: labels 14px; inputs 16px (stops phones zooming in) */
+html.page-inner .form label, html.page-inner .pdp-qty-row label {
+    font-size: var(--fs-label); font-weight: 500; line-height: var(--lh-ui);
+}
+html.page-inner input, html.page-inner select, html.page-inner textarea,
+html.page-inner .fl-field input, html.page-inner .fl-field select { font-size: var(--fs-body); }
+/* floating labels sit inside the field, so they match the input until raised */
+html.page-inner .fl-field label, html.page-inner .co-field label { font-size: var(--fs-body); font-weight: 400; }
+html.page-inner .fl-field select + label { font-size: var(--fs-caption); }
+html.page-inner input[type=checkbox], html.page-inner input[type=radio] { font-size: inherit; }
+
+/* ---- Footer */
+html.page-inner .footer-panel li, html.page-inner .footer-about p, html.page-inner .footer-bottom {
+    font-size: var(--fs-footer); font-weight: 400; line-height: var(--lh-body);
+}
+
+/* ---- Legal / policy text */
+html.page-inner .policy-card p, html.page-inner .policy-card li {
+    font-size: var(--fs-legal); font-weight: 400; line-height: var(--lh-legal);
+}
+html.page-inner .policy-card .policy-intro { font-size: var(--fs-body); font-weight: 500; }
+html.page-inner .policy-card li strong { font-weight: 600; }
+
+/* ---- Even spacing under headings and between paragraphs */
+html.page-inner h1, html.page-inner h2, html.page-inner h3 { margin-top: 0; margin-bottom: .5em; }
+html.page-inner h4 { margin-top: 0; margin-bottom: .4em; }
+
 @media print {
     .site-header, .site-footer, .cart-actions, .steps, .breadcrumb, .summary form, .summary button, .alert { display: none !important; }
     .card { border: 0; }

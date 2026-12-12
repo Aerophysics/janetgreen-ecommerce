@@ -8,7 +8,7 @@ require_once __DIR__ . '/../core/core.php';
 require_post();
 verify_csrf();
 
-$email = strtolower(clean($_POST['customer_email'] ?? ''));
+$email = clean_email($_POST['customer_email'] ?? '');
 if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 50) {
     set_old(['customer_email' => $email]);
     flash('error', 'Please enter a valid email address.');

@@ -87,7 +87,7 @@ require __DIR__ . '/layout/header.php';
             <div class="co-field">
                 <label for="delivery_phone">Mobile Phone <span>*</span></label>
                 <div>
-                    <input id="delivery_phone" name="delivery_phone" type="tel" required maxlength="15" placeholder="e.g. 024 123 4567" value="<?= old('delivery_phone', $customer['customer_contact'] ?? '') ?>">
+                    <input id="delivery_phone" name="delivery_phone" type="tel" required maxlength="20" placeholder="e.g. 0241234567" inputmode="tel" value="<?= old('delivery_phone', clean_phone($customer['customer_contact'] ?? '')) ?>">
                     <small class="error-msg" id="delivery_phone-error"></small>
                 </div>
             </div>
