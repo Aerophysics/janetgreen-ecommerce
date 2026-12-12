@@ -54,7 +54,7 @@ require __DIR__ . '/layout/header.php';
             <li>An order is confirmed only after your payment has been verified with Paystack.</li>
             <li><strong>All sales are final.</strong> We do not accept returns or exchanges, so please check your items when you collect them or when they are delivered.</li>
             <li>If an item becomes unavailable after you pay, we will contact you to offer a replacement or a full refund.</li>
-            <li>Questions or complaints: <a href="tel:<?= e(preg_replace('/\s+/', '', STORE_PHONE)) ?>"><?= e(STORE_PHONE) ?></a> · <a href="mailto:<?= e(STORE_EMAIL) ?>"><?= e(STORE_EMAIL) ?></a>.</li>
+            <li>Questions or complaints: <a href="tel:<?= e(preg_replace('/\s+/', '', STORE_PHONE)) ?>"><?= e(STORE_PHONE) ?></a> · <!--email_off--><a href="mailto:<?= e(STORE_EMAIL) ?>"><?= e(STORE_EMAIL) ?></a><!--/email_off-->.</li>
         </ul>
     </article>
 </div>

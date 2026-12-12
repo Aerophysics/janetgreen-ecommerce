@@ -123,6 +123,7 @@
     guard('checkout-form', function (form) {
         var n = 0;
         if (val('delivery_name').length < 2) { showError('delivery_name', 'Enter the recipient\'s name.'); n++; }
+        if ($('guest_email') && !RX.email.test(val('guest_email'))) { showError('guest_email', 'Enter a valid email address for your receipt.'); n++; }
         if (!RX.phone.test(val('delivery_phone'))) { showError('delivery_phone', 'Enter a valid phone number.'); n++; }
         var method = form.querySelector('input[name=delivery_method]:checked');
         if (method && method.value === 'delivery' && val('delivery_address').length < 5) {

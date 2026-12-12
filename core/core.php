@@ -307,6 +307,27 @@ function current_customer_id(): ?int
     return is_logged_in() ? (int) $_SESSION['customer_id'] : null;
 }
 
+/** user_role for guest-checkout records: they hold a guest's orders but cannot sign in. */
+const ROLE_GUEST = 3;
+
+/**
+ * Whose cart this visitor is using: the signed-in customer, or — once a guest has
+ * started checkout — their guest record. Null means the IP-based guest cart.
+ */
+function cart_customer_id(): ?int
+{
+    if (is_logged_in()) {
+        return (int) $_SESSION['customer_id'];
+    }
+    return !empty($_SESSION['guest_customer_id']) ? (int) $_SESSION['guest_customer_id'] : null;
+}
+
+/** Orders a guest placed in this browser session (the only guest orders they may view). */
+function guest_can_view_order(int $orderId): bool
+{
+    return in_array($orderId, $_SESSION['guest_orders'] ?? [], true);
+}
+
 function require_login(): void
 {
     if (!is_logged_in()) {
@@ -334,6 +355,11 @@ function require_admin(): void
 function login_user(array $customer): void
 {
     session_regenerate_id(true);
+    // A guest who started checkout and then signs in keeps their bag.
+    if (!empty($_SESSION['guest_customer_id'])) {
+        (new CartController())->mergeCustomerCart((int) $_SESSION['guest_customer_id'], (int) $customer['customer_id']);
+    }
+    unset($_SESSION['guest_customer_id'], $_SESSION['guest_email'], $_SESSION['guest_orders']);
     $_SESSION['customer_id']    = (int) $customer['customer_id'];
     $_SESSION['customer_name']  = $customer['customer_name'];
     $_SESSION['customer_email'] = $customer['customer_email'];

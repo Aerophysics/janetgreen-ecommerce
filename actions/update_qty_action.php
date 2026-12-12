@@ -17,7 +17,7 @@ foreach ($ids as $i => $rawId) {
         $invalid = true;
         continue;
     }
-    if ($w = $cart->updateQty($pid, $qty, get_ip(), current_customer_id())) {
+    if ($w = $cart->updateQty($pid, $qty, get_ip(), cart_customer_id())) {
         $warnings[] = $w;
     }
 }

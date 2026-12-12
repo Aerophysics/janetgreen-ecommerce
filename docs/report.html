@@ -108,8 +108,8 @@
     <tr><td class="k">Business type</td><td>Household goods and general merchandise retailer and importer</td></tr>
     <tr><td class="k">Registration status</td><td>Registered business — <span class="fill">[Registrar-General / ORC registration number, if available]</span></td></tr>
     <tr><td class="k">Owner / contact person</td><td><span class="fill">[Owner's full name]</span></td></tr>
-    <tr><td class="k">Phone number</td><td><span class="fill">[+233 XX XXX XXXX]</span></td></tr>
-    <tr><td class="k">Email address</td><td><span class="fill">[owner@email.com]</span></td></tr>
+    <tr><td class="k">Phone number</td><td>0532624957</td></tr>
+    <tr><td class="k">Email address</td><td>aerophysics20@gmail.com</td></tr>
     <tr><td class="k">Business location</td><td><span class="fill">[Street / market / area]</span>, Accra, Ghana <span class="fill">[GhanaPost GPS address, e.g. GA-XXX-XXXX]</span></td></tr>
   </table>
 
@@ -249,7 +249,7 @@
     <tr><td>2</td><td>Product catalogue</td><td>Home page with featured products and categories; three menu departments (Kitchen &amp; Dining, Cleaning &amp; Bath, Laundry &amp; Storage); browse all products; filter by category, material, price (preset bands or your own minimum and maximum) and item type (sets and multipacks or single items), with the filter sidebar showing only the options relevant to the current department; sort; pagination; product detail page with stock status. Out-of-stock products are hidden from all shop listings, so customers only see what they can buy.</td></tr>
     <tr><td>3</td><td>Search</td><td>Keyword search across product names, keywords, categories and materials. While the customer types, a drop-down suggests matching products with a photo, category and price (from the second letter).</td></tr>
     <tr><td>4</td><td>Shopping cart</td><td>Add to cart (guests and logged-in customers), update quantities (saved automatically), remove items with a "Remove this item?" confirmation (also shown when a quantity is lowered to 0), cart total in the header, stock limits enforced.</td></tr>
-    <tr><td>5</td><td>Checkout</td><td>Pickup (free) or delivery within Accra (flat fee); recipient name, phone and address.</td></tr>
+    <tr><td>5</td><td>Checkout</td><td>Pickup (free) or delivery within Accra (flat fee); recipient name, phone and address. Guest checkout: customers can pay without an account by giving an email for the receipt, or sign in instead.</td></tr>
     <tr><td>6</td><td>Payments</td><td>Online payment through Paystack using <strong>Mobile Money</strong> and <strong>debit/credit card</strong> in GHS, verified on the server before an order is recorded.</td></tr>
     <tr><td>7</td><td>Orders and invoices</td><td>Order confirmation page, printable invoice, order history and status tracking for customers; optional e-mail confirmation.</td></tr>
     <tr><td>8</td><td>Admin — catalogue</td><td>Add, edit and delete products with images, prices, stock, descriptions and keywords; manage categories and materials.</td></tr>
@@ -367,7 +367,7 @@
   <h3>User roles</h3>
   <table>
     <tr><th style="width:18%">Actor</th><th>Use cases</th></tr>
-    <tr><td>Guest</td><td>Browse catalogue, filter, search, view product, add to cart, register, log in.</td></tr>
+    <tr><td>Guest</td><td>Browse catalogue, filter, search, view product, add to cart, register, log in, and <strong>check out and pay as a guest</strong> with just an email (no account). Guest orders are stored under a guest record (user_role = 3) that cannot sign in; registering later with the same email turns it into an account that keeps those orders.</td></tr>
     <tr><td>Customer (user_role = 2)</td><td>All guest actions, plus checkout, pay (MoMo/card), view invoices and order history, edit profile, change password, delete account.</td></tr>
     <tr><td>Administrator (user_role = 1)</td><td>All customer actions, plus dashboard, CRUD for products, categories and materials, stock updates, order status updates, promote or demote admins.</td></tr>
     <tr><td>Paystack (external system)</td><td>Collects payment and confirms transaction status through its Verify API.</td></tr>
@@ -547,7 +547,7 @@
 │   │             login, register, forgot_password, reset_password,
 │   │             checkout, payment, payment_success, payment_failed, policies
 │   ├── layout/   header, footer, sidebar
-│   ├── partials/ product_card, invoice, profile_fields, auth_panel, photo_credits
+│   ├── partials/ product_card, invoice, profile_fields, auth_panel
 │   ├── account/  my_account, order, edit_account, change_pass, delete_account
 │   └── admin/    dashboard, products, product, category, material,
 │                 orders, order, customers
@@ -783,6 +783,10 @@ $result = $orders->completePayment($event['data']['reference'], 'webhook');</pre
     <tr><td>38</td><td>Click Remove in the bag, then "Keep it" / "Yes, remove"</td><td>Keep: nothing changes. Remove: item removed, message shown</td><td class="tick">Pass</td></tr>
     <tr><td>39</td><td>Lower a bag quantity to 0 (− button or typing 0)</td><td>"Remove this item?" pop-up; "Keep it" restores quantity 1</td><td class="tick">Pass</td></tr>
     <tr><td>40</td><td>Type "bro" in the search box</td><td>Suggestions with photos appear (brooms first); arrow keys + Enter open the product</td><td class="tick">Pass</td></tr>
+    <tr><td>41</td><td>Guest checkout without signing in, then Paystack payment</td><td>Order created and invoice shown; "create an account" prompt; receipt email uses the guest's address</td><td class="tick">Pass</td></tr>
+    <tr><td>42</td><td>Guest checkout using the email of an existing account</td><td>Refused: "An account already uses this email. Please sign in…"</td><td class="tick">Pass</td></tr>
+    <tr><td>43</td><td>Guest opens another order's success page by changing the order ID</td><td>"Order not found" (guests see only orders from their own session)</td><td class="tick">Pass</td></tr>
+    <tr><td>44</td><td>Register with an email used for guest checkout</td><td>Account created; the earlier guest order appears under My Orders; guest record could not sign in before</td><td class="tick">Pass</td></tr>
   </table>
 </section>
 

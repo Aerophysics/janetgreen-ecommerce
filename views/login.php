@@ -17,10 +17,6 @@ $pageTitle = 'Sign in or create an account';
 require __DIR__ . '/layout/header.php';
 ?>
 
-<div class="account-banner">
-    Checking on the status of your order? <a href="<?= e(url('views/account/my_account.php#orders')) ?>">Look it up here</a>.
-</div>
-
 <div class="account-split">
     <!-- Sign in ----------------------------------------------------------->
     <section class="account-col">

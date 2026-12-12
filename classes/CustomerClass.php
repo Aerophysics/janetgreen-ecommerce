@@ -37,7 +37,8 @@ class CustomerClass extends Database
     public function login(string $email, string $pass)
     {
         $row = $this->getCustomerByEmail($email);
-        if (!$row || !password_verify($pass, $row['customer_pass'])) {
+        // Guest-checkout records (role 3) are not accounts and can never sign in.
+        if (!$row || (int) $row['user_role'] === ROLE_GUEST || !password_verify($pass, $row['customer_pass'])) {
             return false;
         }
         if (password_needs_rehash($row['customer_pass'], PASSWORD_BCRYPT)) {
@@ -89,6 +90,38 @@ class CustomerClass extends Database
                                     'ss', [$like, $like]);
         }
         return $this->fetchAll($sql . ' GROUP BY c.customer_id ORDER BY c.created_at DESC');
+    }
+
+    // ---- Guest checkout --------------------------------------------------
+
+    /** Creates a guest record (role 3) with an unusable random password. */
+    public function addGuest(string $name, string $email, string $contact, string $city): int
+    {
+        $hash = password_hash(bin2hex(random_bytes(32)), PASSWORD_BCRYPT);
+        return $this->insert(
+            'INSERT INTO customer (customer_name, customer_email, customer_pass, customer_country,
+                                   customer_city, customer_contact, user_role)
+             VALUES (?, ?, ?, ?, ?, ?, ?)',
+            'ssssssi', [$name, $email, $hash, 'Ghana', $city, $contact, ROLE_GUEST]
+        );
+    }
+
+    public function updateGuest(int $id, string $name, string $contact, string $city): void
+    {
+        $this->execute('UPDATE customer SET customer_name = ?, customer_contact = ?, customer_city = ?
+                        WHERE customer_id = ? AND user_role = ?',
+                       'sssii', [$name, $contact, $city, $id, ROLE_GUEST]);
+    }
+
+    /** Turns a guest record into a normal account (keeps its past orders). */
+    public function upgradeGuest(int $id, string $name, string $hash, string $country,
+                                 string $city, string $contact, ?string $address): void
+    {
+        $this->execute('UPDATE customer SET customer_name = ?, customer_pass = ?, customer_country = ?,
+                               customer_city = ?, customer_contact = ?, customer_address = ?, user_role = 2,
+                               created_at = CURRENT_TIMESTAMP
+                        WHERE customer_id = ? AND user_role = ?',
+                       'ssssssii', [$name, $hash, $country, $city, $contact, $address, $id, ROLE_GUEST]);
     }
 
     public function setRole(int $id, int $role): bool

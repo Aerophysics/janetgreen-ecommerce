@@ -5,11 +5,11 @@
  * page and the verification step both check against these values.
  */
 require_once __DIR__ . '/../core/core.php';
-require_login();
 require_post();
 verify_csrf();
 
-$cid  = current_customer_id();
+$isGuest = !is_logged_in();
+$cid  = cart_customer_id();
 $ip   = get_ip();
 $cart = new CartController();
 
@@ -36,10 +36,41 @@ if ($method === 'delivery') {
     if (mb_strlen($address) < 5 || mb_strlen($address) > 200) $errors[] = 'Enter a delivery address (street, landmark or GhanaPost GPS).';
     if (mb_strlen($city) < 2 || mb_strlen($city) > 50)        $errors[] = 'Enter the city or area for delivery.';
 }
+$guestEmail = strtolower(clean($_POST['guest_email'] ?? ''));
+if ($isGuest && (!filter_var($guestEmail, FILTER_VALIDATE_EMAIL) || strlen($guestEmail) > 50)) {
+    $errors[] = 'Enter a valid email address for your receipt.';
+}
 if ($errors) {
     set_old($_POST);
     flash('error', implode(' ', $errors));
     redirect('views/checkout.php');
+}
+
+// Guest checkout: save the order under a guest record for this email and move the bag onto it,
+// so payment, the Paystack webhook and the receipt e-mail work exactly as for an account.
+if ($isGuest) {
+    $guest = (new CustomerController())->guestForCheckout($guestEmail, $name, $phone, $city);
+    if (!$guest['success']) {
+        set_old($_POST);
+        flash('error', $guest['error']);
+        redirect('views/checkout.php');
+    }
+    $gid = (int) $guest['customer_id'];
+    if ($cid !== $gid) {
+        // A reused guest record may still hold a bag from an abandoned checkout elsewhere: start clean.
+        $cart->clearCustomerCart($gid);
+    }
+    if ($cid !== null && $cid !== $gid) {
+        $cart->mergeCustomerCart($cid, $gid);      // bag from an earlier guest checkout in this session
+    }
+    $cart->mergeGuestCart($ip, $gid);              // bag kept by IP before checkout
+    $_SESSION['guest_customer_id'] = $gid;
+    $_SESSION['guest_email']       = $guestEmail;
+    $cid = $gid;
+    if ($problems = $cart->stockProblems($ip, $cid)) {
+        flash('error', implode(' ', $problems) . ' Please update your cart.');
+        redirect('views/cart.php');
+    }
 }
 clear_old();
 
@@ -54,7 +85,8 @@ $_SESSION['checkout'] = [
     'name'           => $name,
     'phone'          => $phone,
     'address'        => $method === 'delivery' ? $address . ', ' . $city : 'Pickup at shop — ' . STORE_ADDRESS,
-    'channel'        => $channel,                     // Paystack opens straight on this method
+    'channel'        => $channel,
+    'email'          => $isGuest ? $guestEmail : ($_SESSION['customer_email'] ?? ''),                     // Paystack opens straight on this method
     'subtotal'       => $subtotal,
     'total'          => $total,
     'amount_minor'   => (int) round($total * 100),  // pesewas

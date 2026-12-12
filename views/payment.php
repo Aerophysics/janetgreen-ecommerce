@@ -1,13 +1,12 @@
 <?php
 require_once __DIR__ . '/../core/core.php';
-require_login();
 
 $checkout = $_SESSION['checkout'] ?? null;
-if (!$checkout) {
+$cid      = cart_customer_id();          // signed-in customer or guest record
+if (!$checkout || $cid === null) {
     redirect('views/checkout.php');
 }
 
-$cid     = current_customer_id();
 $cartCtl = new CartController();
 $items   = $cartCtl->getCartItems(get_ip(), $cid);
 if (!$items) {
@@ -82,7 +81,7 @@ function payWithPaystack(channels) {
     }
     var handler = PaystackPop.setup({
         key: <?= json_encode(PAYSTACK_PUBLIC_KEY) ?>,
-        email: <?= json_encode($_SESSION['customer_email']) ?>,
+        email: <?= json_encode($checkout['email'] ?? ($_SESSION['customer_email'] ?? '')) ?>,
         amount: <?= (int) $checkout['amount_minor'] ?>,   // pesewas (GHS × 100)
         currency: <?= json_encode(APP_CURRENCY) ?>,
         ref: <?= json_encode($checkout['reference']) ?>,     // generated on the server

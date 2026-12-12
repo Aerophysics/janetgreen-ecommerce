@@ -15,7 +15,7 @@ if (!$pid) {
     redirect_back();
 }
 
-$result = (new CartController())->addToCart($pid, $qty, get_ip(), current_customer_id());
+$result = (new CartController())->addToCart($pid, $qty, get_ip(), cart_customer_id());
 
 // Success shows the "My bag" panel (see below); only errors need a message.
 if (!$result['success']) {

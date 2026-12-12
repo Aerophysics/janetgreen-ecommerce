@@ -69,6 +69,16 @@ class CartController
         $this->model->mergeGuestCart($ip, $cid);
     }
 
+    public function clearCustomerCart(int $cid): void
+    {
+        $this->model->emptyCart('', $cid);
+    }
+
+    public function mergeCustomerCart(int $fromCid, int $toCid): void
+    {
+        $this->model->mergeCustomerCart($fromCid, $toCid);
+    }
+
     /** Lists problems (out of stock / not enough stock) that block checkout. */
     public function stockProblems(string $ip, ?int $cid): array
     {

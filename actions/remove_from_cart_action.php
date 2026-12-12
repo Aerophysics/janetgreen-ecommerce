@@ -10,7 +10,7 @@ $cart    = new CartController();
 $removed = 0;
 foreach ($ids as $raw) {
     $pid = positive_int($raw);
-    if ($pid && $cart->removeFromCart($pid, get_ip(), current_customer_id())) {
+    if ($pid && $cart->removeFromCart($pid, get_ip(), cart_customer_id())) {
         $removed++;
     }
 }

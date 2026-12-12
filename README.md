@@ -19,7 +19,7 @@ Admins manage the catalogue, stock, orders and customers from a dashboard.
 | Product detail page with stock status, quantity picker and related products | Quick stock updates from the product list and dashboard |
 | Guest cart (by IP), merged into the customer's cart on login | Add, edit and delete categories and materials |
 | Update quantities, remove items, stock limits enforced | Orders list with status filter; order detail and status updates |
-| Checkout: free pickup or delivery within Accra (flat fee) | Customer list; promote a customer to admin or demote an admin |
+| Checkout: free pickup or delivery within Accra (flat fee); **guest checkout** (no account needed) | Customer list; promote a customer to admin or demote an admin |
 | **Pay with Mobile Money** (MTN, Telecel, AirtelTigo) or **card** (Visa, Mastercard) | Printable invoices |
 | Invoice, order history and order tracking | |
 | Edit profile and photo, change password, delete account | |
@@ -71,9 +71,16 @@ If you imported `janetgreen.sql` before December 2026, run `database/migration_2
 ### Branding and photos
 - `images/logo-mark.png` (header, footer, app icon) and `images/favicon.png` (browser tab) come from the JG monogram logo.
 - Home page photos: `images/hero.jpg` (big banner), `images/intro.jpg` (feature image) and `images/band.jpg` (category banner). Replace any of them with a photo of the shop or products using the same file name.
-- Sample product photos are `images/products/seed-*.jpg`, free CC0/Creative Commons stock images (credits on the Photo credits page, `views/credits.php`, linked in the footer). Replace them with real product photos from **Admin → Products → Edit**. Once all are replaced, delete `views/partials/photo_credits.php`.
+- Sample product photos are `images/products/seed-*.jpg`, free CC0/Creative Commons stock images and AI illustrations (credits in `CREDITS.md`). Replace them with real product photos from **Admin → Products → Edit**.
 
 ---
+
+### Guest checkout
+Shoppers can pay without an account. At checkout a guest gives an email; the order is saved under a
+guest record (`user_role = 3`, random unusable password) so payment, the webhook and the receipt work the
+same way as for accounts. An email that belongs to a real account must sign in instead. Guests can only
+view orders placed in their own browser session. Registering later with the same email upgrades the guest
+record to a normal account, which keeps its orders. Guest records cannot sign in or reset a password.
 
 ## 3. Deploy to a live server
 
@@ -130,7 +137,7 @@ Browser ──► views/*.php ──► controllers/*.php ──► classes/*.ph
    `mobile_money` or `card` channel depending on which button the customer clicks.
 3. Paystack sends the browser to `process_payment_action.php?reference=…` **and** calls the webhook
    `paystack_webhook.php` from its own servers (signed with HMAC-SHA512). Both run `OrderController::completePayment()`, which:
-   - finds the saved checkout in `pending_payments` (the callback also checks it belongs to the logged-in customer);
+   - finds the saved checkout in `pending_payments` (the callback also checks it belongs to this browser's customer or guest);
    - calls `GET https://api.paystack.co/transaction/verify/{ref}` with the **secret key** over cURL;
    - requires `status = success`, a matching reference, currency **GHS** and the **exact amount**;
    - re-checks that the cart still adds up to the amount paid;

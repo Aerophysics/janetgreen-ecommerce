@@ -35,6 +35,8 @@ require __DIR__ . '/../layout/header.php';
             <td>
                 <?php if ((int) $c['customer_id'] === current_customer_id()): ?>
                     <span class="badge badge-admin">Admin (you)</span>
+                <?php elseif ((int) $c['user_role'] === ROLE_GUEST): ?>
+                    <span class="badge" title="Checked out without an account">Guest</span>
                 <?php else: ?>
                     <form action="<?= e(url('actions/update_role_action.php')) ?>" method="POST"
                           onsubmit="return confirm('<?= $isAdmin ? 'Remove admin rights from this user?' : 'Give this user full admin access?' ?>');">

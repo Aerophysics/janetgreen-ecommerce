@@ -19,8 +19,8 @@ define('APP_NAME', 'Janet Green Plastic Ventures');
 define('APP_CURRENCY', 'GHS');
 define('DELIVERY_FEE', 25.00);          // flat delivery fee within Accra (GHS)
 define('LOW_STOCK_THRESHOLD', 10);
-define('STORE_PHONE', '+233 20 000 0000');
-define('STORE_EMAIL', 'info@janetgreen.com');
+define('STORE_PHONE', '0532624957');
+define('STORE_EMAIL', 'aerophysics20@gmail.com');
 define('STORE_ADDRESS', 'Accra, Ghana');
 
 // ---- Email (order confirmations via PHP mail()) ----------------------

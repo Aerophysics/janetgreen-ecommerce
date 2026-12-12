@@ -17,10 +17,17 @@ class CustomerController
 
     public function register(array $d): array
     {
-        if ($this->model->emailExists($d['email'])) {
+        $hash     = password_hash($d['password'], PASSWORD_BCRYPT);
+        $existing = $this->model->getCustomerByEmail($d['email']);
+        if ($existing && (int) $existing['user_role'] === ROLE_GUEST) {
+            // Checked out as a guest before: the new account takes over those orders.
+            $id = (int) $existing['customer_id'];
+            $this->model->upgradeGuest($id, $d['name'], $hash, $d['country'], $d['city'], $d['contact'], $d['address'] ?: null);
+            return ['success' => true, 'customer' => $this->model->getCustomerById($id)];
+        }
+        if ($existing) {
             return ['success' => false, 'error' => 'Email already registered. Please log in instead.'];
         }
-        $hash = password_hash($d['password'], PASSWORD_BCRYPT);
         $id   = $this->model->addCustomer($d['name'], $d['email'], $hash, $d['country'],
                                           $d['city'], $d['contact'], $d['address'] ?: null);
         return ['success' => true, 'customer' => $this->model->getCustomerById($id)];
@@ -39,6 +46,29 @@ class CustomerController
         }
         $this->model->clearFailedLogins($ip, $email);
         return ['success' => true, 'customer' => $row];
+    }
+
+    /**
+     * Guest checkout: the customer record that a guest order is saved under.
+     * Reuses an earlier guest record with the same email; refuses emails that belong to a
+     * real account, so nobody can attach orders to someone else's account without signing in.
+     * Returns ['success' => true, 'customer_id' => int] or ['success' => false, 'error' => ...].
+     */
+    public function guestForCheckout(string $email, string $name, string $phone, string $city): array
+    {
+        $existing = $this->model->getCustomerByEmail($email);
+        if ($existing && (int) $existing['user_role'] !== ROLE_GUEST) {
+            return ['success' => false, 'account' => true,
+                    'error' => 'An account already uses this email. Please sign in to check out, or use a different email.'];
+        }
+        $city = mb_substr($city !== '' ? $city : 'Accra', 0, 30);
+        if ($existing) {
+            $id = (int) $existing['customer_id'];
+            $this->model->updateGuest($id, $name, $phone, $city);
+        } else {
+            $id = $this->model->addGuest($name, $email, $phone, $city);
+        }
+        return ['success' => true, 'customer_id' => $id];
     }
 
     public function getCustomer(int $id): ?array
@@ -86,7 +116,7 @@ class CustomerController
     public function requestPasswordReset(string $email, string $ip): array
     {
         $customer = $this->model->getCustomerByEmail($email);
-        if (!$customer) {
+        if (!$customer || (int) $customer['user_role'] === ROLE_GUEST) {   // guests have no password to reset
             return ['success' => true, 'token' => null];
         }
         if ($this->model->recentPasswordResets((int) $customer['customer_id'], $ip, self::RESET_WINDOW) >= self::RESET_MAX_REQUESTS) {
@@ -141,6 +171,10 @@ class CustomerController
     {
         if (!in_array($role, [1, 2], true)) {
             return ['success' => false, 'error' => 'Invalid role.'];
+        }
+        $target = $this->model->getCustomerById($targetId);
+        if ($target && (int) $target['user_role'] === ROLE_GUEST) {
+            return ['success' => false, 'error' => 'Guest customers have no account. They must register before they can be made admin.'];
         }
         if ($targetId === $actingAdminId && $role !== 1) {
             return ['success' => false, 'error' => 'You cannot remove your own admin rights.'];

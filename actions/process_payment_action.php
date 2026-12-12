@@ -8,7 +8,8 @@
  */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/_order_email.php';
-require_login();
+// No require_login(): guests pay too. The reference must belong to this browser's
+// customer or guest record (checked below).
 
 function payment_fail(string $message, string $ref = ''): void
 {
@@ -25,8 +26,8 @@ if ($ref === '' || !preg_match('/^[A-Za-z0-9._\-]{6,100}$/', $ref)) {
 $orders  = new OrderController();
 $pending = $orders->getPendingPayment($ref);
 
-// The reference must belong to the customer who is logged in.
-if (!$pending || (int) $pending['customer_id'] !== current_customer_id()) {
+// The reference must belong to the customer (or guest) using this browser session.
+if (!$pending || cart_customer_id() === null || (int) $pending['customer_id'] !== cart_customer_id()) {
     payment_fail('This payment does not match your account. If you were charged, contact us with this reference.', $ref);
 }
 
@@ -36,6 +37,10 @@ if (!$result['success']) {
 }
 
 unset($_SESSION['checkout']);
+if (!is_logged_in()) {                 // a guest may view only the orders placed in this session
+    $_SESSION['guest_orders'][] = (int) $result['order_id'];
+    $_SESSION['guest_orders']   = array_values(array_unique($_SESSION['guest_orders']));
+}
 if ($result['new']) {                 // the webhook may already have done this and sent the e-mail
     send_order_confirmation($orders, $result['order_id']);
 }

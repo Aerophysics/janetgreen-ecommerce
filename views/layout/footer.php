@@ -30,14 +30,13 @@
                         <li><a href="<?= e(url('views/policies.php#delivery')) ?>">Delivery &amp; pickup</a></li>
                         <li><a href="<?= e(url('views/policies.php#privacy')) ?>">Privacy policy</a></li>
                         <li><a href="<?= e(url('views/policies.php#terms')) ?>">Terms of sale</a></li>
-                        <li><a href="<?= e(url('views/credits.php')) ?>">Photo credits</a></li>
                     </ul>
                 </div>
                 <div>
                     <h4>Contact</h4>
                     <ul>
                         <li><a href="tel:<?= e(preg_replace('/\s+/', '', STORE_PHONE)) ?>"><?= e(STORE_PHONE) ?></a></li>
-                        <li><a href="mailto:<?= e(STORE_EMAIL) ?>"><?= e(STORE_EMAIL) ?></a></li>
+                        <li><!--email_off--><a href="mailto:<?= e(STORE_EMAIL) ?>"><?= e(STORE_EMAIL) ?></a><!--/email_off--></li>
                         <li><?= e(STORE_ADDRESS) ?></li>
                     </ul>
                 </div>

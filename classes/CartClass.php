@@ -103,4 +103,21 @@ class CartClass extends Database
             }
         }
     }
+
+    /** Moves one customer's cart rows onto another (guest checkout → account, or guest → guest). */
+    public function mergeCustomerCart(int $fromCid, int $toCid): void
+    {
+        if ($fromCid === $toCid) {
+            return;
+        }
+        foreach ($this->fetchAll('SELECT cart_id, p_id, qty FROM cart WHERE c_id = ?', 'i', [$fromCid]) as $row) {
+            $existing = $this->fetchOne('SELECT cart_id FROM cart WHERE c_id = ? AND p_id = ?', 'ii', [$toCid, $row['p_id']]);
+            if ($existing) {
+                $this->execute('UPDATE cart SET qty = qty + ? WHERE cart_id = ?', 'ii', [$row['qty'], $existing['cart_id']]);
+                $this->execute('DELETE FROM cart WHERE cart_id = ?', 'i', [$row['cart_id']]);
+            } else {
+                $this->execute('UPDATE cart SET c_id = ? WHERE cart_id = ?', 'ii', [$toCid, $row['cart_id']]);
+            }
+        }
+    }
 }

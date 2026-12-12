@@ -1,9 +1,12 @@
 <?php
-/** One-page checkout: order summary, delivery details, delivery method, payment method, billing summary. */
+/**
+ * One-page checkout: order summary, delivery details, delivery method, payment method, billing summary.
+ * Signed-in customers and guests both use it; guests also give an email for their receipt.
+ */
 require_once __DIR__ . '/../core/core.php';
-require_login();
 
-$cid      = current_customer_id();
+$cid      = cart_customer_id();
+$isGuest  = !is_logged_in();
 $cartCtl  = new CartController();
 $items    = $cartCtl->getCartItems(get_ip(), $cid);
 if (!$items) {
@@ -11,13 +14,26 @@ if (!$items) {
     redirect('views/cart.php');
 }
 $subtotal  = $cartCtl->getCartTotal(get_ip(), $cid);
-$customer  = (new CustomerController())->getCustomer($cid);
+$customer  = $isGuest ? null : (new CustomerController())->getCustomer($cid);
+if ($isGuest) {
+    $_SESSION['redirect_after_login'] = url('views/checkout.php');   // "Sign in" returns here
+}
 $oldMethod = $_SESSION['old']['delivery_method'] ?? 'pickup';
 $oldPay    = $_SESSION['old']['payment_channel'] ?? 'mobile_money';
 $pageTitle = 'Checkout';
 
 require __DIR__ . '/layout/header.php';
 ?>
+
+<?php if ($isGuest): ?>
+    <div class="co-guest">
+        <div>
+            <strong>Checking out as a guest</strong>
+            <span>No account needed. We'll send your receipt to the email you enter below.</span>
+        </div>
+        <a class="btn btn-outline btn-square" href="<?= e(url('views/login.php')) ?>">Sign in instead</a>
+    </div>
+<?php endif; ?>
 
 <form id="checkout-form" class="checkout" action="<?= e(url('actions/checkout_action.php')) ?>" method="POST" novalidate>
     <?= csrf_field() ?>
@@ -51,18 +67,28 @@ require __DIR__ . '/layout/header.php';
             <div class="co-field">
                 <label for="delivery_name">Full Name <span>*</span></label>
                 <div>
-                    <input type="text" id="delivery_name" name="delivery_name" required maxlength="100" placeholder="Full Name" value="<?= old('delivery_name', $customer['customer_name']) ?>">
+                    <input type="text" id="delivery_name" name="delivery_name" required maxlength="100" placeholder="Full Name" value="<?= old('delivery_name', $customer['customer_name'] ?? '') ?>">
                     <small class="error-msg" id="delivery_name-error"></small>
                 </div>
             </div>
+            <?php if ($isGuest): ?>
+            <div class="co-field">
+                <label for="guest_email">Email <span>*</span></label>
+                <div>
+                    <input type="email" id="guest_email" name="guest_email" required maxlength="50" autocomplete="email" placeholder="For your receipt and order updates" value="<?= old('guest_email', $_SESSION['guest_email'] ?? '') ?>">
+                    <small class="error-msg" id="guest_email-error"></small>
+                </div>
+            </div>
+            <?php else: ?>
             <div class="co-field">
                 <label>Email</label>
                 <div><input type="email" value="<?= e($customer['customer_email']) ?>" readonly class="co-readonly" aria-label="Email (from your account)"></div>
             </div>
+            <?php endif; ?>
             <div class="co-field">
                 <label for="delivery_phone">Mobile Phone <span>*</span></label>
                 <div>
-                    <input id="delivery_phone" name="delivery_phone" type="tel" required maxlength="15" placeholder="e.g. 024 123 4567" value="<?= old('delivery_phone', $customer['customer_contact']) ?>">
+                    <input id="delivery_phone" name="delivery_phone" type="tel" required maxlength="15" placeholder="e.g. 024 123 4567" value="<?= old('delivery_phone', $customer['customer_contact'] ?? '') ?>">
                     <small class="error-msg" id="delivery_phone-error"></small>
                 </div>
             </div>
