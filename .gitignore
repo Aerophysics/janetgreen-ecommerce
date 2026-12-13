@@ -30,3 +30,6 @@ access.md
 
 # Cloudflare proxy secret (live server only)
 core/proxy_cred.php
+
+# Report (kept locally, submitted on Canvas, not in the repo)
+docs/
