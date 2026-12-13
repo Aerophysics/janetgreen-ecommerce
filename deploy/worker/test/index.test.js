@@ -14,7 +14,7 @@
 // Unit tests for the janetgreen Worker. Run:  cd deploy/worker && node --test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { handle, isUnsafePath, makeRewriter, rewriteCookie, config, originHeaders } from '../src/index.js';
+import { handle, isUnsafePath, makeRewriter, rewriteCookie, config, originHeaders, originReferer } from '../src/index.js';
 
 const ENV = { JG_PROXY_KEY: 'k'.repeat(64) };
 const cfg = config(ENV);
@@ -41,16 +41,16 @@ test('http is redirected to https with 301', async () => {
 });
 
 test('root path maps to the shop folder on the first server address', async () => {
-  const f = stub(html('<a href="/~derrick.fiagbedzi/janetgreen/views/cart.php">Bag</a>'));
+  const f = stub(html('<a href="/~andrew.quarcoo/janetgreen/views/cart.php">Bag</a>'));
   await handle(req('https://janetgreen.org/views/all_products.php?cat=3'), ENV, f);
-  assert.equal(f.calls[0].url, 'http://origin.janetgreen.org:442/~derrick.fiagbedzi/janetgreen/views/all_products.php?cat=3');
+  assert.equal(f.calls[0].url, 'http://origin.janetgreen.org:442/~andrew.quarcoo/janetgreen/views/all_products.php?cat=3');
 });
 
 test('dot-dot paths are resolved inside the site and can never leave the shop folder', async () => {
   for (const p of ['/%2e%2e/%2e%2e/etc/passwd', '/../../core/db_cred.php', '/views/../../../x']) {
     const f = stub(html('x'));
     await handle(req('https://janetgreen.org' + p), ENV, f);
-    assert.ok(f.calls[0].url.startsWith('http://origin.janetgreen.org:442/~derrick.fiagbedzi/janetgreen/'), f.calls[0].url);
+    assert.ok(f.calls[0].url.startsWith('http://origin.janetgreen.org:442/~andrew.quarcoo/janetgreen/'), f.calls[0].url);
     assert.ok(!f.calls[0].url.includes('..'), f.calls[0].url);
   }
 });
@@ -82,30 +82,30 @@ test('visitor-sent X-JG-* and X-Forwarded-* headers are removed; trusted ones ad
 });
 
 test('links, forms and redirects that mention the server folder are rewritten to the domain', async () => {
-  const page = '<a href="/~derrick.fiagbedzi/janetgreen/">Home</a><a href="/~derrick.fiagbedzi/janetgreen">Home2</a>'
-    + '<link href="/~derrick.fiagbedzi/janetgreen/css/style.css?v=1">'
-    + '<a href="http://169.239.251.102:442/~derrick.fiagbedzi/janetgreen/views/login.php">x</a>'
-    + '<a href="http://origin.janetgreen.org:442/~derrick.fiagbedzi/janetgreen?q=1">y</a>';
+  const page = '<a href="/~andrew.quarcoo/janetgreen/">Home</a><a href="/~andrew.quarcoo/janetgreen">Home2</a>'
+    + '<link href="/~andrew.quarcoo/janetgreen/css/style.css?v=1">'
+    + '<a href="http://169.239.251.102:442/~andrew.quarcoo/janetgreen/views/login.php">x</a>'
+    + '<a href="http://origin.janetgreen.org:442/~andrew.quarcoo/janetgreen?q=1">y</a>';
   const r = await handle(req('https://janetgreen.org/'), ENV, stub(html(page)));
   const body = await r.text();
-  assert.ok(!body.includes('~derrick'), body);
+  assert.ok(!body.includes('~andrew'), body);
   assert.ok(body.includes('href="/">Home<'));
   assert.ok(body.includes('href="/">Home2<'));
   assert.ok(body.includes('href="/css/style.css?v=1"'));
   assert.ok(body.includes('href="https://janetgreen.org/views/login.php"'));
   assert.ok(body.includes('href="https://janetgreen.org/?q=1"'));
 
-  const redirect = new Response(null, { status: 302, headers: { Location: 'http://origin.janetgreen.org:442/~derrick.fiagbedzi/janetgreen/views/cart.php' } });
+  const redirect = new Response(null, { status: 302, headers: { Location: 'http://origin.janetgreen.org:442/~andrew.quarcoo/janetgreen/views/cart.php' } });
   const r2 = await handle(req('https://janetgreen.org/actions/add_to_cart_action.php', { method: 'POST', body: 'a=1' }), ENV, stub(redirect));
   assert.equal(r2.status, 302);
   assert.equal(r2.headers.get('location'), 'https://janetgreen.org/views/cart.php');
-  const rel = new Response(null, { status: 302, headers: { Location: '/~derrick.fiagbedzi/janetgreen/views/login.php' } });
+  const rel = new Response(null, { status: 302, headers: { Location: '/~andrew.quarcoo/janetgreen/views/login.php' } });
   const r3 = await handle(req('https://janetgreen.org/views/checkout.php'), ENV, stub(rel));
   assert.equal(r3.headers.get('location'), '/views/login.php');
 });
 
 test('JSON (search suggestions) is rewritten too', async () => {
-  const json = new Response('{"url":"\\/~derrick.fiagbedzi\\/janetgreen\\/x","u2":"/~derrick.fiagbedzi/janetgreen/views/a.php"}', { headers: { 'Content-Type': 'application/json' } });
+  const json = new Response('{"url":"\\/~andrew.quarcoo\\/janetgreen\\/x","u2":"/~andrew.quarcoo/janetgreen/views/a.php"}', { headers: { 'Content-Type': 'application/json' } });
   const r = await handle(req('https://janetgreen.org/actions/search_suggest_action.php?q=pan'), ENV, stub(json));
   const t = await r.text();
   assert.ok(t.includes('"u2":"/views/a.php"'), t);
@@ -113,7 +113,7 @@ test('JSON (search suggestions) is rewritten too', async () => {
 
 test('cookies keep working: Secure added, folder path becomes /, no Domain', () => {
   assert.equal(rewriteCookie('JGPSESSID=abc; path=/; HttpOnly; SameSite=Lax', cfg), 'JGPSESSID=abc; path=/; HttpOnly; SameSite=Lax; Secure');
-  assert.equal(rewriteCookie('a=1; path=/~derrick.fiagbedzi/janetgreen/; HttpOnly', cfg), 'a=1; path=/; HttpOnly; Secure');
+  assert.equal(rewriteCookie('a=1; path=/~andrew.quarcoo/janetgreen/; HttpOnly', cfg), 'a=1; path=/; HttpOnly; Secure');
   assert.equal(rewriteCookie('a=1; Domain=169.239.251.102; Secure', cfg), 'a=1; Secure');
 });
 
@@ -170,7 +170,7 @@ test('server down: branded error page, not cached', async () => {
 
 test('old links containing the server folder redirect to the clean address', async () => {
   const f = stub(html('x'));
-  const r = await handle(req('https://janetgreen.org/~derrick.fiagbedzi/janetgreen/views/cart.php?a=1'), ENV, f);
+  const r = await handle(req('https://janetgreen.org/~andrew.quarcoo/janetgreen/views/cart.php?a=1'), ENV, f);
   assert.equal(r.status, 301);
   assert.equal(r.headers.get('location'), 'https://janetgreen.org/views/cart.php?a=1');
   assert.equal(f.calls.length, 0);
@@ -189,5 +189,18 @@ test('no proxy key configured: header simply not sent', () => {
 
 test('makeRewriter leaves unrelated text alone', () => {
   const rw = makeRewriter(cfg, 'https://janetgreen.org');
-  assert.equal(rw('<p>Pegs from ~derrick are great</p>'), '<p>Pegs from ~derrick are great</p>');
+  assert.equal(rw('<p>Pegs from ~andrew are great</p>'), '<p>Pegs from ~andrew are great</p>');
+});
+
+test('referer points at the server copy only when no secret is set', async () => {
+  assert.equal(originReferer('https://janetgreen.org/views/single_product.php?id=3', 'janetgreen.org', 'http://o:442/~a/jg'),
+    'http://o:442/~a/jg/views/single_product.php?id=3');
+  assert.equal(originReferer('https://evil.example/x', 'janetgreen.org', 'http://o:442/~a/jg'), 'https://evil.example/x');
+  let seen;
+  const fake = async (url, init) => { seen = init.headers.get('referer'); return new Response('ok', { headers: { 'content-type': 'text/plain' } }); };
+  const req = () => new Request('https://janetgreen.org/actions/add_to_cart_action.php', { method: 'POST', body: 'x', headers: { referer: 'https://janetgreen.org/views/cart.php' } });
+  await handle(req(), { ORIGINS: 'http://o:442', ORIGIN_PATH: '/~a/jg' }, fake);
+  assert.equal(seen, 'http://o:442/~a/jg/views/cart.php');
+  await handle(req(), { ORIGINS: 'http://o:442', ORIGIN_PATH: '/~a/jg', JG_PROXY_KEY: 'k'.repeat(64) }, fake);
+  assert.equal(seen, 'https://janetgreen.org/views/cart.php');
 });

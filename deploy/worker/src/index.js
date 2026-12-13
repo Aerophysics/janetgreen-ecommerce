@@ -15,7 +15,7 @@
  * janetgreen — Cloudflare Worker in front of the school server.
  *
  * Visitors use https://janetgreen.org; the shop itself runs on the school server at
- * http://<server>:442/~derrick.fiagbedzi/janetgreen/. This Worker:
+ * http://<server>:442/~andrew.quarcoo/janetgreen/. This Worker:
  *   - redirects http:// to https:// (301)
  *   - maps /path on the domain to ORIGIN_PATH/path on the server, refusing path tricks
  *   - removes X-JG-* and X-Forwarded-* headers sent by visitors, then adds the secret proxy key,
@@ -28,7 +28,7 @@
  */
 
 const DEFAULT_ORIGINS = 'http://origin.janetgreen.org:442,http://169-239-251-102.sslip.io:442';
-const DEFAULT_ORIGIN_PATH = '/~derrick.fiagbedzi/janetgreen';
+const DEFAULT_ORIGIN_PATH = '/~andrew.quarcoo/janetgreen';
 const STATIC_TTL = 600; // seconds
 const STATIC_EXT = /\.(css|js|mjs|png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|wasm|map)$/i;
 const TEXT_TYPES = /^(text\/|application\/(json|javascript|xml|xhtml\+xml|manifest\+json)|image\/svg\+xml)/i;
@@ -71,6 +71,22 @@ export function originHeaders(request, publicHost, key) {
   h.set('X-JG-Proto', 'https');
   h.set('X-JG-Host', publicHost);
   return h;
+}
+
+/**
+ * Without the proxy secret the server sees its own host name, not janetgreen.org, so the shop's
+ * "back to the page you came from" check would fail. Point the Referer at the server copy of the
+ * same page so it matches. With the secret, proxy.php restores the public host and this is skipped.
+ */
+export function originReferer(referer, publicHost, originBase) {
+  if (!referer) return referer;
+  try {
+    const r = new URL(referer);
+    if (r.host !== publicHost) return referer;
+    return originBase + r.pathname + r.search;
+  } catch (e) {
+    return referer;
+  }
 }
 
 /** Turns any mention of the server address / folder into the public site. */
@@ -183,6 +199,9 @@ export async function handle(request, env = {}, fetchImpl = fetch) {
   for (let i = 0; i < targets.length; i++) {
     const target = targets[i] + cfg.originPath + url.pathname + url.search;
     try {
+      if (!cfg.key && request.headers.get('referer')) {
+        headers.set('Referer', originReferer(request.headers.get('referer'), url.host, targets[i] + cfg.originPath));
+      }
       const init = { method: request.method, headers, redirect: 'manual' };
       if (!retryable) init.body = request.body;
       // Static files: cache at the edge. PHP pages: no cache options at all — any cache setting makes

@@ -33,3 +33,4 @@ core/proxy_cred.php
 
 # Report (kept locally, submitted on Canvas, not in the repo)
 docs/
+deploy/worker/.wrangler/

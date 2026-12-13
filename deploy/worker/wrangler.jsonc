@@ -27,7 +27,7 @@
     // Tried in order; the second is used only if the first can't be reached (GET/HEAD only).
     // origin.janetgreen.org is a DNS-only A record for 169.239.251.102.
     "ORIGINS": "http://origin.janetgreen.org:442,http://169-239-251-102.sslip.io:442",
-    "ORIGIN_PATH": "/~derrick.fiagbedzi/janetgreen"
+    "ORIGIN_PATH": "/~andrew.quarcoo/janetgreen"
   },
   "observability": { "enabled": true }
 }
