@@ -1,4 +1,17 @@
 <?php
+/*
+ * AI Declaration (Tests)
+ * Your contribution: 40%
+ *     I handled deciding what must be proven (separate bags, Secure cookies, forged headers) and
+ *     running the tests.
+ *     Why I did this myself: I needed evidence that the live site behaves safely.
+ * AI contribution: 60% (Claude by Anthropic, through Claude Code)
+ *     AI drafted the automated test scripts from my instructions.
+ *     Why AI: to write many test cases quickly and cover edge cases.
+ *     Implications: AI can produce code that looks right but hides mistakes or security gaps, and
+ *     leaning on it risks not understanding my own system. So I reviewed every change, tested it on
+ *     the live site, and can explain how this file works. I take responsibility for it.
+ */
 /**
  * Unit tests for the Cloudflare proxy trust rule (core/proxy.php).
  * Run:  php tests/proxy_test.php      (exit code 0 = all passed)

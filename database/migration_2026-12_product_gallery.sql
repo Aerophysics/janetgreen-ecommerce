@@ -1,3 +1,14 @@
+-- AI Declaration (Database)
+-- Your contribution: 70%
+--     I handled the products, categories, prices and stock, and deciding what each table must hold.
+--     Why I did this myself: the product data and business rules come from the owner's real stock.
+-- AI contribution: 30% (Claude by Anthropic, through Claude Code)
+--     AI drafted the SQL schema, migration and seed scripts from my instructions.
+--     Why AI: to write the SQL statements and keys consistently.
+--     Implications: AI can produce code that looks right but hides mistakes or security gaps, and
+--     leaning on it risks not understanding my own system. So I reviewed every change, tested it on
+--     the live site, and can explain how this file works. I take responsibility for it.
+
 -- =====================================================================
 --  Janet Green — product photo gallery (December 2026)
 --  Each product keeps its main photo in products.product_image; extra

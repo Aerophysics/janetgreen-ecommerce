@@ -1,3 +1,14 @@
+-- AI Declaration (Database)
+-- Your contribution: 70%
+--     I handled the products, categories, prices and stock, and deciding what each table must hold.
+--     Why I did this myself: the product data and business rules come from the owner's real stock.
+-- AI contribution: 30% (Claude by Anthropic, through Claude Code)
+--     AI drafted the SQL schema, migration and seed scripts from my instructions.
+--     Why AI: to write the SQL statements and keys consistently.
+--     Implications: AI can produce code that looks right but hides mistakes or security gaps, and
+--     leaning on it risks not understanding my own system. So I reviewed every change, tested it on
+--     the live site, and can explain how this file works. I take responsibility for it.
+
 -- Adds 15 new products, 4 new categories and the Glass material to an existing
 -- janetgreen database (a fresh import of janetgreen.sql already includes them).
 -- Run migration_2026-12_remove_brands.sql first. Safe to run once. Prices are placeholders — update from the admin panel.

@@ -1,4 +1,17 @@
 <?php
+/*
+ * AI Declaration (Models / classes)
+ * Your contribution: 69%
+ *     I handled the data the business needs (products, bags, orders, payments, customers), the rules
+ *     on top of it, and checking the queries.
+ *     Why I did this myself: the data model reflects how the business actually works.
+ * AI contribution: 31% (Claude by Anthropic, through Claude Code)
+ *     AI drafted the prepared-statement database queries from my instructions.
+ *     Why AI: to write secure prepared statements consistently.
+ *     Implications: AI can produce code that looks right but hides mistakes or security gaps, and
+ *     leaning on it risks not understanding my own system. So I reviewed every change, tested it on
+ *     the live site, and can explain how this file works. I take responsibility for it.
+ */
 /**
  * Model: products, categories and materials. SQL only.
  */

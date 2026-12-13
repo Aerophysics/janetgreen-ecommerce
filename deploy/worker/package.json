@@ -1,6 +1,9 @@
 {
+  "//": "AI Declaration (Deployment): Your contribution 34%, AI contribution 66% (Claude by Anthropic). Full declaration in src/index.js.",
   "name": "janetgreen-worker",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test" }
+  "scripts": {
+    "test": "node --test"
+  }
 }

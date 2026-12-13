@@ -1,4 +1,18 @@
 <?php
+/*
+ * AI Declaration (Payment)
+ * Your contribution: 75%
+ *     I handled the Paystack account, keys and webhook set-up, choosing Mobile Money plus card, and
+ *     testing live payments.
+ *     Why I did this myself: the payment accounts and money flow belong to the owner and me, and I had
+ *     to be sure every payment is recorded correctly.
+ * AI contribution: 25% (Claude by Anthropic, through Claude Code)
+ *     AI drafted the Paystack initialise, verify and webhook code from my instructions.
+ *     Why AI: to follow Paystack's API documentation accurately and verify payments on the server.
+ *     Implications: AI can produce code that looks right but hides mistakes or security gaps, and
+ *     leaning on it risks not understanding my own system. So I reviewed every change, tested it on
+ *     the live site, and can explain how this file works. I take responsibility for it.
+ */
 require_once __DIR__ . '/../core/core.php';
 
 $orderId = positive_int($_GET['order_id'] ?? null);

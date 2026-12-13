@@ -1,1 +1,13 @@
+# AI Declaration (Controllers)
+# Your contribution: 73%
+#     I handled the MVC structure from the course labs and the rules each step must follow (guest
+#     checkout, bag merge on login, order states).
+#     Why I did this myself: the business rules are what the system is for, so I decided them.
+# AI contribution: 27% (Claude by Anthropic, through Claude Code)
+#     AI drafted the controller methods that link the actions to the classes from my instructions.
+#     Why AI: to write the routine glue code quickly once the rules were set.
+#     Implications: AI can produce code that looks right but hides mistakes or security gaps, and
+#     leaning on it risks not understanding my own system. So I reviewed every change, tested it on
+#     the live site, and can explain how this file works. I take responsibility for it.
+
 Require all denied

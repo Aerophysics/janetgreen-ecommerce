@@ -1,4 +1,17 @@
 <?php
+/*
+ * AI Declaration (Core)
+ * Your contribution: 60%
+ *     I handled the security requirements (separate guest bags, safe sessions, HTTPS), and hosting on
+ *     the server and the domain.
+ *     Why I did this myself: I had to decide what the site must protect and where it runs.
+ * AI contribution: 40% (Claude by Anthropic, through Claude Code)
+ *     AI drafted the session, security header and proxy-trust code from my instructions.
+ *     Why AI: security code is easy to get subtly wrong, so AI helped apply well-known safe patterns.
+ *     Implications: AI can produce code that looks right but hides mistakes or security gaps, and
+ *     leaning on it risks not understanding my own system. So I reviewed every change, tested it on
+ *     the live site, and can explain how this file works. I take responsibility for it.
+ */
 /**
  * core.php — included at the top of every view and action.
  * Session, configuration, error logging, autoloading and shared helpers.

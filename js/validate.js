@@ -1,3 +1,16 @@
+/*
+ * AI Declaration (CSS / JS)
+ * Your contribution: 49%
+ *     I handled the brand look, font and colours, how it behaves on mobile, and reviewing and
+ *     requesting every visual change.
+ *     Why I did this myself: the brand and feel of the shop are the owner's and my choice.
+ * AI contribution: 51% (Claude by Anthropic, through Claude Code)
+ *     AI drafted the stylesheet and the browser-side validation and bag scripts from my instructions.
+ *     Why AI: styling many screen sizes is detailed, repetitive work.
+ *     Implications: AI can produce code that looks right but hides mistakes or security gaps, and
+ *     leaning on it risks not understanding my own system. So I reviewed every change, tested it on
+ *     the live site, and can explain how this file works. I take responsibility for it.
+ */
 /**
  * Client-side validation (UX only — every rule is re-checked in PHP).
  * Regexes match the lab patterns and the server-side checks in core.php.
