@@ -29,6 +29,6 @@ if (!$result['success']) {
 
 clear_old();
 login_user($result['customer']);
-(new CartController())->mergeGuestCart(get_ip(), (int) $result['customer']['customer_id']);
+(new CartController())->mergeGuestCart(guest_bag_key(), (int) $result['customer']['customer_id']);
 flash('success', 'Welcome, ' . $result['customer']['customer_name'] . '! Your account has been created.');
 redirect('views/account/my_account.php');

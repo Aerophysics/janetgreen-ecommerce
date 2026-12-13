@@ -7,6 +7,7 @@
 
 require_once __DIR__ . '/db_cred.php';
 require_once __DIR__ . '/db_class.php';
+require_once __DIR__ . '/proxy.php';      // Cloudflare: real visitor IP + HTTPS, only with the secret key
 
 // Added after the first release: default so an older db_cred.php keeps working.
 defined('EMAIL_DNS_CHECK') || define('EMAIL_DNS_CHECK', true);   // reject emails whose domain can't receive mail
@@ -49,13 +50,15 @@ function is_https(): bool
     if ((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['SERVER_PORT'] ?? '') == 443)) {
         return true;
     }
-    // Behind the Cloudflare tunnel: the tunnel connects from this machine and
-    // reports the visitor's scheme. Only trusted for local connections.
-    $local = in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true);
-    return $local && strtolower($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+    // Behind Cloudflare (tunnel or direct), core/proxy.php sets HTTPS when the secret proxy key matches.
+    // Forwarded headers are never trusted on their own: on a shared server even "localhost" can be anyone.
+    return false;
 }
 
 if (session_status() === PHP_SESSION_NONE) {
+    // Strict mode: a session ID the server didn't create is refused and replaced (stops session fixation).
+    ini_set('session.use_strict_mode', '1');
+    ini_set('session.use_only_cookies', '1');
     session_set_cookie_params([
         'lifetime' => 0,
         'path'     => '/',
@@ -71,6 +74,43 @@ if (!headers_sent()) {
     header('X-Frame-Options: SAMEORIGIN');
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: strict-origin-when-cross-origin');
+    if (is_https()) {
+        header('Strict-Transport-Security: max-age=15552000');   // 180 days: browsers then always use HTTPS
+    }
+}
+
+// ---------------------------------------------------------------------
+// Guest bag key: each browser gets its own random key in a cookie, so a guest's bag is
+// never shared with other people on the same network (school Wi-Fi, mobile carriers and
+// Cloudflare all put many visitors behind one address). Stored in cart.ip_add for guests.
+// ---------------------------------------------------------------------
+const GUEST_BAG_COOKIE = 'JGBAG';
+const GUEST_BAG_DAYS   = 30;
+
+function guest_bag_key(): string
+{
+    static $key = null;
+    if ($key !== null) {
+        return $key;
+    }
+    $token = $_COOKIE[GUEST_BAG_COOKIE] ?? '';
+    if (!is_string($token) || !preg_match('/^[a-f0-9]{32}$/', $token)) {
+        $token = bin2hex(random_bytes(16));
+        if (!headers_sent() && PHP_SAPI !== 'cli') {
+            setcookie(GUEST_BAG_COOKIE, $token, [
+                'expires'  => time() + GUEST_BAG_DAYS * 86400,
+                'path'     => '/',
+                'secure'   => is_https(),
+                'httponly' => true,
+                'samesite' => 'Lax',
+            ]);
+        }
+        $_COOKIE[GUEST_BAG_COOKIE] = $token;
+    }
+    return $key = 'bag:' . $token;
+}
+if (PHP_SAPI !== 'cli') {
+    guest_bag_key();     // set the cookie now, before any page output
 }
 
 // ---------------------------------------------------------------------
@@ -188,8 +228,8 @@ function redirect(string $path): void
 function redirect_back(string $fallback = 'index.php'): void
 {
     $ref = $_SERVER['HTTP_REFERER'] ?? '';
-    $host = $_SERVER['HTTP_HOST'] ?? '';
-    if ($ref !== '' && parse_url($ref, PHP_URL_HOST) === $host) {
+    $host = strtolower(preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? ''));   // compare without the port
+    if ($ref !== '' && strtolower((string) parse_url($ref, PHP_URL_HOST)) === $host) {
         header('Location: ' . $ref);
         exit;
     }
@@ -201,20 +241,12 @@ function redirect_back(string $fallback = 'index.php'): void
 // ---------------------------------------------------------------------
 
 /**
- * Client IP. Normally REMOTE_ADDR only — X-Forwarded-For is client-controlled.
- * Requests through the Cloudflare tunnel arrive from this machine (127.0.0.1),
- * so for those the visitor's address is taken from Cloudflare's CF-Connecting-IP.
+ * Client IP: REMOTE_ADDR. Behind Cloudflare, core/proxy.php has already replaced it with the
+ * visitor's address when the secret proxy key matched; forwarded headers are never read here.
  */
 function get_ip(): string
 {
-    $remote = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
-    if (in_array($remote, ['127.0.0.1', '::1'], true)) {
-        $cf = trim((string) ($_SERVER['HTTP_CF_CONNECTING_IP'] ?? ''));
-        if ($cf !== '' && filter_var($cf, FILTER_VALIDATE_IP)) {
-            return $cf;
-        }
-    }
-    return $remote;
+    return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
 }
 
 /** trim + strip_tags for plain-text input. */

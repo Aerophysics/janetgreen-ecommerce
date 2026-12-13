@@ -22,7 +22,7 @@ if (!$result['success']) {
 
 clear_old();
 login_user($result['customer']);
-(new CartController())->mergeGuestCart(get_ip(), (int) $result['customer']['customer_id']);
+(new CartController())->mergeGuestCart(guest_bag_key(), (int) $result['customer']['customer_id']);
 flash('success', 'Welcome back, ' . $result['customer']['customer_name'] . '!');
 
 // Return to the page that required login (same-site paths only), or a sensible default.

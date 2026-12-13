@@ -3,10 +3,10 @@
 require_once __DIR__ . '/../core/core.php';
 
 $cartCtl   = new CartController();
-$items     = $cartCtl->getCartItems(get_ip(), cart_customer_id());
-$subtotal  = $cartCtl->getCartTotal(get_ip(), cart_customer_id());
-$count     = $cartCtl->getCartCount(get_ip(), cart_customer_id());
-$problems  = $cartCtl->stockProblems(get_ip(), cart_customer_id());
+$items     = $cartCtl->getCartItems(guest_bag_key(), cart_customer_id());
+$subtotal  = $cartCtl->getCartTotal(guest_bag_key(), cart_customer_id());
+$count     = $cartCtl->getCartCount(guest_bag_key(), cart_customer_id());
+$problems  = $cartCtl->stockProblems(guest_bag_key(), cart_customer_id());
 $pageTitle = 'Shopping Bag';
 
 require __DIR__ . '/layout/header.php';

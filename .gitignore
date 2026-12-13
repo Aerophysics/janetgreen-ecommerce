@@ -15,3 +15,6 @@ images/customers/*
 .vscode/
 .idea/
 access.md
+
+# Cloudflare proxy secret (live server only)
+core/proxy_cred.php

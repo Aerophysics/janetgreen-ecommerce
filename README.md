@@ -84,6 +84,26 @@ same way as for accounts. An email that belongs to a real account must sign in i
 view orders placed in their own browser session. Registering later with the same email upgrades the guest
 record to a normal account, which keeps its orders. Guest records cannot sign in or reset a password.
 
+### Behind Cloudflare: real visitor address, HTTPS and guest bags
+janetgreen.org reaches the school server through a Cloudflare Worker (`deploy/worker/`). The Worker forwards each
+visit to the server folder, hides the server address and folder from pages, links, redirects and cookies, caches
+static files for 10 minutes, and adds four headers: a secret `X-JG-Proxy-Key`, `X-JG-Client-IP` (visitor address),
+`X-JG-Proto: https` and `X-JG-Host`. Any such headers sent by a visitor are removed first. `core/proxy.php` checks the
+key against `JG_PROXY_SECRET` in `core/proxy_cred.php` (git-ignored; copy `core/proxy_cred.sample.php`) with
+`hash_equals`. Only when it matches are the other headers believed (visitor address for login and reset limits;
+HTTPS for Secure cookies and HSTS; the public host name). Anyone else's forwarded headers are ignored, including
+requests from the server itself. Without the file, the site works as a plain direct site.
+
+The Worker's secret is set in the Cloudflare dashboard (Workers → janetgreen → Settings → Variables and secrets →
+`JG_PROXY_KEY`, type Secret) to the same value as `JG_PROXY_SECRET`. Worker tests: `cd deploy/worker && npm test`.
+
+Guest bags are tied to a random per-browser cookie (`JGBAG`, 30 days, HttpOnly) instead of the network address, so
+people sharing one address (school Wi-Fi, mobile networks, Cloudflare) never see each other's bag. Sessions use
+strict mode, so a session ID the server didn't issue is refused (no session fixation).
+
+Tests: `php tests/proxy_test.php` (trust rule) and `php tests/http_security_test.php [base-url]` (cookies, HSTS,
+forged headers, session fixation, separate guest bags), e.g. against `https://janetgreen.org`.
+
 ### Clean input
 Emails are checked for a domain that can receive mail (catches typos like `gmial.con`).
 Spaces are removed as customers type emails and phone numbers; other boxes can't start with a space or hold

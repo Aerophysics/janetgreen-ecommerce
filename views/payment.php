@@ -8,14 +8,14 @@ if (!$checkout || $cid === null) {
 }
 
 $cartCtl = new CartController();
-$items   = $cartCtl->getCartItems(get_ip(), $cid);
+$items   = $cartCtl->getCartItems(guest_bag_key(), $cid);
 if (!$items) {
     unset($_SESSION['checkout']);
     redirect('views/cart.php');
 }
 
 // If the cart changed after checkout, the fixed amount no longer matches.
-$currentMinor = (int) round(($cartCtl->getCartTotal(get_ip(), $cid) + (float) $checkout['fee']) * 100);
+$currentMinor = (int) round(($cartCtl->getCartTotal(guest_bag_key(), $cid) + (float) $checkout['fee']) * 100);
 $cartChanged  = $currentMinor !== (int) $checkout['amount_minor'];
 $pageTitle    = 'Payment';
 

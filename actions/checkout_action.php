@@ -10,14 +10,14 @@ verify_csrf();
 
 $isGuest = !is_logged_in();
 $cid  = cart_customer_id();
-$ip   = get_ip();
+$bag  = guest_bag_key();   // the guest's own bag (cookie), not their network address
 $cart = new CartController();
 
-if ($cart->getCartCount($ip, $cid) < 1) {
+if ($cart->getCartCount($bag, $cid) < 1) {
     flash('error', 'Your cart is empty.');
     redirect('views/cart.php');
 }
-if ($problems = $cart->stockProblems($ip, $cid)) {
+if ($problems = $cart->stockProblems($bag, $cid)) {
     flash('error', implode(' ', $problems) . ' Please update your cart.');
     redirect('views/cart.php');
 }
@@ -60,11 +60,11 @@ if ($isGuest) {
     if ($cid !== null && $cid !== $gid) {
         $cart->mergeCustomerCart($cid, $gid);      // bag from an earlier guest checkout in this session
     }
-    $cart->mergeGuestCart($ip, $gid);              // bag kept by IP before checkout
+    $cart->mergeGuestCart($bag, $gid);              // guest bag (cookie key) from before checkout
     $_SESSION['guest_customer_id'] = $gid;
     $_SESSION['guest_email']       = $guestEmail;
     $cid = $gid;
-    if ($problems = $cart->stockProblems($ip, $cid)) {
+    if ($problems = $cart->stockProblems($bag, $cid)) {
         flash('error', implode(' ', $problems) . ' Please update your cart.');
         redirect('views/cart.php');
     }
@@ -72,7 +72,7 @@ if ($isGuest) {
 clear_old();
 
 $fee      = 0.0;                          // pickup is free
-$subtotal = $cart->getCartTotal($ip, $cid);
+$subtotal = $cart->getCartTotal($bag, $cid);
 $total    = round($subtotal + $fee, 2);
 
 $_SESSION['checkout'] = [

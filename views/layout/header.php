@@ -5,9 +5,9 @@
  * View layer: HTML + minimal PHP (session-based nav, cart summary).
  */
 $cartCtl    = new CartController();
-$cartCount  = $cartCtl->getCartCount(get_ip(), cart_customer_id());
-$cartItems  = $cartCtl->getCartItems(get_ip(), cart_customer_id());
-$cartTotal  = $cartCtl->getCartTotal(get_ip(), cart_customer_id());
+$cartCount  = $cartCtl->getCartCount(guest_bag_key(), cart_customer_id());
+$cartItems  = $cartCtl->getCartItems(guest_bag_key(), cart_customer_id());
+$cartTotal  = $cartCtl->getCartTotal(guest_bag_key(), cart_customer_id());
 $openBag    = !empty($_SESSION['open_minicart']);      // set right after "Add to cart"
 unset($_SESSION['open_minicart']);
 $navCtl     = new ProductController();

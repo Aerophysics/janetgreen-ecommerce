@@ -1,0 +1,20 @@
+// Cloudflare Worker in front of the school server. Deploy with:  npx wrangler deploy
+// (or tools/deploy.sh --worker). The secret is set once with:  npx wrangler secret put JG_PROXY_KEY
+// and must equal JG_PROXY_SECRET in core/proxy_cred.php on the server.
+{
+  "name": "janetgreen",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "janetgreen.org", "custom_domain": true },
+    { "pattern": "www.janetgreen.org", "custom_domain": true }
+  ],
+  "vars": {
+    // Tried in order; the second is used only if the first can't be reached (GET/HEAD only).
+    // origin.janetgreen.org is a DNS-only A record for 169.239.251.102.
+    "ORIGINS": "http://origin.janetgreen.org:442,http://169-239-251-102.sslip.io:442",
+    "ORIGIN_PATH": "/~derrick.fiagbedzi/janetgreen"
+  },
+  "observability": { "enabled": true }
+}

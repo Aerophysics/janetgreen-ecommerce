@@ -8,12 +8,12 @@ require_once __DIR__ . '/../core/core.php';
 $cid      = cart_customer_id();
 $isGuest  = !is_logged_in();
 $cartCtl  = new CartController();
-$items    = $cartCtl->getCartItems(get_ip(), $cid);
+$items    = $cartCtl->getCartItems(guest_bag_key(), $cid);
 if (!$items) {
     flash('error', 'Your cart is empty.');
     redirect('views/cart.php');
 }
-$subtotal  = $cartCtl->getCartTotal(get_ip(), $cid);
+$subtotal  = $cartCtl->getCartTotal(guest_bag_key(), $cid);
 $customer  = $isGuest ? null : (new CustomerController())->getCustomer($cid);
 if ($isGuest) {
     $_SESSION['redirect_after_login'] = url('views/checkout.php');   // "Sign in" returns here
